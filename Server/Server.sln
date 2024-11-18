@@ -4,6 +4,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 VisualStudioVersion = 17.8.34330.188
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Server", "Server.vcxproj", "{D0F4A11A-9AC6-4FAC-BD97-65CA6C1D4868}"
+	ProjectSection(ProjectDependencies) = postProject
+		{ED4F5953-F076-4F77-8C9D-D263003E8245} = {ED4F5953-F076-4F77-8C9D-D263003E8245}
+	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Publisher", "..\Publisher\Publisher.vcxproj", "{A4D45340-5D58-4EB4-8F3B-DD437060E274}"
 EndProject
