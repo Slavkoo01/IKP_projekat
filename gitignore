@@ -1,0 +1,92 @@
+# Build files
+/build/
+/bin/
+/lib/
+/out/
+
+# Visual Studio specific
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.unsuccessfulbuild
+*.ncb
+*.sdf
+*.vcxproj.*
+*.vcproj.*
+ipch/
+*.opensdf
+*.tlog/
+
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.make
+build/
+
+# Compiled object files
+*.obj
+*.o
+*.lo
+*.la
+*.al
+*.libs
+*.dll
+*.so
+*.dylib
+*.lib
+*.a
+*.exe
+*.out
+
+# Debug files
+*.pdb
+*.ilk
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.DS_Store
+*.directory
+Thumbs.db
+
+# Backup files
+*.bak
+*.old
+*.orig
+
+# Editor/IDE specific files
+.idea/
+*.iml
+*.code-workspace
+
+# Generated documentation
+doc/
+docs/html/
+docs/latex/
+
+# Test output
+test-output/
+*.gcda
+*.gcno
+*.gcov
+
+# Other unwanted files
+*.d
+*.dep
+*.map
+*.lst
+*.stackdump
+
+# If you use package managers
+*.pyc
+node_modules/
+*.lock
+*.cache
+*.cmake
