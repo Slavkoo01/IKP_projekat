@@ -1,92 +1,83 @@
-# Build files
-/build/
-/bin/
-/lib/
-/out/
-
-# Visual Studio specific
+# Visual Studio-specific files
 .vscode/
+.vs/
+*.vcxproj.user
+*.vcxproj.filters
 *.suo
 *.user
 *.userosscache
 *.unsuccessfulbuild
-*.ncb
+*.ncrunch*
+*.builds
+*_i.c
+*_p.c
+*_h.h
+*.ilk
+*.log
+*.meta
+*.obj
+*.pch
+*.ipch
+*.pdb
+*.idb
+*.tlog
+*.lastbuildstate
 *.sdf
-*.vcxproj.*
-*.vcproj.*
-ipch/
+*.opendb
 *.opensdf
-*.tlog/
 
-# CMake generated files
-CMakeFiles/
+# Build directories
+[Bb]uild*/
+[Dd]ebug*/
+[Rr]elease*/
+x64/
+x86/
+ARM/
+ARM64/
+
+# CMake and build artifacts
 CMakeCache.txt
+CMakeFiles/
 cmake_install.cmake
 Makefile
-*.make
 build/
 
-# Compiled object files
-*.obj
-*.o
-*.lo
-*.la
-*.al
-*.libs
+# Output files
+*.exe
 *.dll
+*.lib
 *.so
 *.dylib
-*.lib
-*.a
-*.exe
 *.out
+*.o
 
-# Debug files
-*.pdb
-*.ilk
-
-# Logs
-*.log
-
-# Temporary files
-*.tmp
-*.temp
-*.swp
-*.DS_Store
-*.directory
-Thumbs.db
-
-# Backup files
+# Backup and temporary files
 *.bak
-*.old
-*.orig
+*.swp
+*~
 
-# Editor/IDE specific files
-.idea/
-*.iml
+# IDE workspace and configuration files
 *.code-workspace
-
-# Generated documentation
-doc/
-docs/html/
-docs/latex/
-
-# Test output
-test-output/
-*.gcda
-*.gcno
-*.gcov
+.idea/
+__pycache__/
 
 # Other unwanted files
-*.d
-*.dep
-*.map
-*.lst
-*.stackdump
+*.tmp
+*.log
+*.VSCodeCounter
+*.vsixmanifest
 
-# If you use package managers
-*.pyc
-node_modules/
-*.lock
-*.cache
-*.cmake
+# Exclude dependencies (e.g., NuGet packages)
+packages/
+*.nupkg
+*.snupkg
+
+# Ignore generated directories from Visual Studio templates
+ServiceFabricBackup/
+ServiceFabricApp/
+
+# Ignore crash reports and logs
+hs_err_pid*
+*.log
+*.log.[0-9]*
+*.stackdump
