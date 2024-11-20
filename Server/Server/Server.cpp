@@ -4,6 +4,7 @@
 #include <iostream>
 #include <string.h>
 #include "List.h"
+#include "ThreadPool.h"
 
 typedef struct {
     char name[50];
@@ -13,6 +14,12 @@ typedef struct {
 void print_student(void* data) {
     Student* student = (Student*)data;
     std::cout << "Name: " << student->name << ", Index Number: " << student->index_number << "\n";
+}
+
+void example_task(void* arg) {
+    int* num = (int*)arg;
+    Sleep((*num) * 500);
+    printf("Task is running with argument: %d\n", *num);
 }
 
 // Example of using List with Student struct
@@ -59,6 +66,27 @@ int main() {
     // Clear the list
     clear_list(&student_list);
     std::cout << "\nCleared Student List\n";
+
+    std::cout << "\nThreadPool check\n";
+
+    ThreadPool pool;
+
+    // Initialize the thread pool with 4 threads
+    initialize_pool(&pool, 4);
+
+    int numb1 = 1;
+    int numb2= 2;
+    int numb3 = 3;
+    int numb4 = 4;
+
+
+    enqueue_task(&pool, example_task, &numb1);
+
+    Sleep(2000);  // Sleep to give threads time to complete tasks
+
+    // Destroy the thread pool and clean up
+    destroy_pool(&pool);
+
 
     return 0;
 }
