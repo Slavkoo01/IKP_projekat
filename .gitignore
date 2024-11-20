@@ -105,7 +105,7 @@ node_modules/
 *.suo
 
 # Ignore build and debug files
-Debug/
+/Debug/
 *.exe
 *.ilk
 *.obj
