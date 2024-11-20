@@ -90,3 +90,30 @@ node_modules/
 *.lock
 *.cache
 *.cmake
+
+
+# Ignore Visual Studio related files
+.vs/
+.vscode/
+.idea/
+
+# Ignore SQLite and database related files
+*.db
+*.db-shm
+*.db-wal
+*.openbd
+*.suo
+
+# Ignore build and debug files
+Debug/
+*.exe
+*.ilk
+*.obj
+*.pdb
+*.log
+*.tlog
+*.tlb
+*.recipe
+
+# Ignore FileContentIndex files
+Server\\FileContentIndex\\*.vsidx
