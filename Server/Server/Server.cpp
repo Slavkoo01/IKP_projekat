@@ -1,6 +1,3 @@
-// Server.cpp : This file contains the 'main' function. Program execution begins and ends there.
-//
-
 #include <iostream>
 #include <string.h>
 #include "List.h"
@@ -75,7 +72,7 @@ int main() {
     initialize_pool(&pool, 4);
 
     int numb1 = 1;
-    int numb2= 2;
+    int numb2 = 2;
     int numb3 = 3;
     int numb4 = 4;
 
