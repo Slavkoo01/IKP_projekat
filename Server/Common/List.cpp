@@ -94,3 +94,35 @@ void clear_list(List* list) {
         pop_front(list);
     }
 }
+
+void remove_data(List* list, void* data, bool (*compare_func)(void*, void*)) {
+    if (is_empty(list)) return;
+
+    ListNode* current = list->head;
+
+    while (current) {
+
+        if (compare_func(current->data, data)) {      
+
+            if (current->prev) {                                                 
+                current->prev->next = current->next;
+            }
+            else {
+                list->head = current->next;
+            }
+
+            if (current->next) {
+                current->next->prev = current->prev;
+            }
+            else {
+                list->tail = current->prev;
+            }
+
+            free(current->data);
+            free(current);
+            list->size--;
+            return;  
+        }
+        current = current->next;
+    }
+}

@@ -3,7 +3,7 @@
 
 #define WIN32_LEAN_AND_MEAN
 
-#pragma comment (lib, "Ws2_32.lib")			//#pragma comment (lib, "Mswsock.lib")
+#pragma comment (lib, "Ws2_32.lib")		
 
 #include <ws2tcpip.h>
 #include <winsock2.h>
@@ -16,10 +16,12 @@
 #define ERR_SERVER_FULL 0x0F00
 #define REQ_ACCEPTED 0x00FF
 
-#define DEFAULT_MESSAGE_SIZE 4096 
+#define DEFAULT_MESSAGE_SIZE 1024 
 
 bool InitializeWindowsSockets();
-bool iResultIsInvalidCheck(int iResult, SOCKET socket, bool cleanUp);
-
+SOCKET setupClientSocket(const char* serverAddress, unsigned short port);
+bool sendMessage(SOCKET socket, const char* message, int messageSize);
+bool receiveMessage(SOCKET socket,char* response,int bufferSize);
+void socketCleanUp(SOCKET socket, bool WSAClose);
 
 #endif

@@ -31,5 +31,6 @@ bool is_empty(const List* list);
 size_t get_size(const List* list);
 void display_list(const List* list, void (*print_func)(void*));
 void clear_list(List* list);
+void remove_data(List* list, void* data, bool (*compare_func)(void*, void*));
 
 #endif // LIST_H

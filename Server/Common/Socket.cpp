@@ -13,26 +13,56 @@ bool InitializeWindowsSockets()
 	return true;
 }
 
-bool iResultIsInvalidCheck(int iResult, SOCKET socket, bool cleanUp) {
+SOCKET setupClientSocket(const char* serverAddress, unsigned short port) {
 
-	if (iResult == 0) {
-		closesocket(socket);
+		SOCKET socket = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 
-		if (cleanUp) {
-			WSACleanup();
+		if (socket == INVALID_SOCKET) {
+			return INVALID_SOCKET;
 		}
 
-		return true;
-	}
-	else if (iResult == SOCKET_ERROR) {
-		closesocket(socket);
+		sockaddr_in serverAddr;
+		memset(&serverAddr, 0, sizeof(serverAddr));
 
-		if (cleanUp) {
-			WSACleanup();
+		serverAddr.sin_family = AF_INET;
+		serverAddr.sin_port = htons(port);
+		inet_pton(AF_INET, serverAddress, &serverAddr.sin_addr);
+
+		if (connect(socket, (SOCKADDR*)&serverAddr, sizeof(serverAddr)) == SOCKET_ERROR) {
+			closesocket(socket);
+			return INVALID_SOCKET;
 		}
 
-		return true;
+		return socket;
+}
+
+bool sendMessage(SOCKET socket, const char* message, int messageSize) {
+	
+	int iResult = send(socket, message, messageSize, 0);
+
+	if (iResult == SOCKET_ERROR) {
+		return false;
 	}
 
-	return false;
+	return true;
+}
+
+bool receiveMessage(SOCKET socket,char* response, int bufferSize){
+
+	int iResult = recv(socket, response, bufferSize, 0);
+
+	if (iResult <= 0) {
+		return false;
+	}
+
+	return true;
+}
+
+void socketCleanUp(SOCKET socket, bool WSACleanUp) {
+
+	closesocket(socket);
+	
+	if (WSACleanUp) {
+		WSACleanup();
+	}
 }

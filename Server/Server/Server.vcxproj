@@ -141,6 +141,12 @@
   <ItemGroup>
     <ClCompile Include="Server.cpp" />
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="PublisherData.cpp" />
+    <ClInclude Include="PublisherData.h" />
+    <ClInclude Include="SubscriberData.cpp" />
+    <ClInclude Include="SubscriberData.h" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
