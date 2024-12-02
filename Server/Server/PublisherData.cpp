@@ -3,7 +3,7 @@
 //not to add to the Header file,bcs that function used only isnide that method so we should keep it "private"
 bool compareSubscribers(void* sub1, void* sub2) {
 
-    if  (((SubDataStruct*)sub1)->subscriberIdentificator == *((int*)sub2)) {
+    if  (((SubDataStruct*)sub1)->subscriberIdentificator == *((unsigned short*)sub2)) {
         return true;
     }
     else {
@@ -12,11 +12,10 @@ bool compareSubscribers(void* sub1, void* sub2) {
 }
 
 // Initialize the PubDataStruct
-void initializePubDataStruct(PubDataStruct* pubData, unsigned short publisherId, int maxSubscribers, SOCKET* socket){
+void initializePubDataStruct(PubDataStruct* pubData, unsigned short publisherId, unsigned short maxSubscribers, SOCKET* socket){
     pubData->socket = socket;
-    pubData->currentSubscribers = 0;
     pubData->maxSubscribers = maxSubscribers;
-    pubData->publisherIdentificator = publisherId;      //i think maybe we don't have to save the id here, but why not.
+    pubData->publisherIdentificator = publisherId;     
     InitializeCriticalSection(&pubData->criticalSection);
     initialize_list(&(pubData->subscribersList), sizeof(SubDataStruct*));
 }
@@ -27,9 +26,7 @@ void cleanupPubDataStruct(PubDataStruct* pubData) {
     ListNode* currentNode = pubData->subscribersList.head;
 
     while (currentNode) {
-
-        //maybe one last some default message to send out, like Publisher publish no more message, like tha subscribers to get some kind of information
-        decrementSubscription(((SubDataStruct*)(currentNode->data)));           //for  decrementing the subscriptionNumber for the SubThreads
+        removePublisherId(((SubDataStruct*)(currentNode)), (pubData->publisherIdentificator));
         currentNode = currentNode->next;
     }
     clear_list(&(pubData->subscribersList));
@@ -37,10 +34,15 @@ void cleanupPubDataStruct(PubDataStruct* pubData) {
 }
 
 // Add a subscriber (if there is space)
-bool addSubscriber(PubDataStruct* pubData, int subscriberId, SubDataStruct* subData) {
+bool addSubscriber(PubDataStruct* pubData, unsigned short subscriberId, SubDataStruct* subData) {       
     EnterCriticalSection(&pubData->criticalSection);
 
-    if (pubData->currentSubscribers < pubData->maxSubscribers) {
+    if ((unsigned short)get_size(&(pubData->subscribersList)) < pubData->maxSubscribers) {
+
+        if (contains_data(&(pubData)->subscribersList, &subscriberId, compareSubscribers)) {        
+            LeaveCriticalSection(&pubData->criticalSection);
+            return true;                                            //our target to add the subscriber, and if already added then we got our target
+        }
 
         push_front(&(pubData->subscribersList), (void*)subData);    //we added our pointer to the struct
         LeaveCriticalSection(&pubData->criticalSection);
@@ -52,17 +54,15 @@ bool addSubscriber(PubDataStruct* pubData, int subscriberId, SubDataStruct* subD
 }
 
 // Remove a subscriber (decrement count and clear the subscriber data)
-void removeSubscriber(PubDataStruct* pubData, int subscriberId) {
+void removeSubscriber(PubDataStruct* pubData, unsigned short subscriberId) {
     EnterCriticalSection(&pubData->criticalSection);
     remove_data(&(pubData->subscribersList), (void*)subscriberId, compareSubscribers);
     LeaveCriticalSection(&pubData->criticalSection);
 }
 
-// Push a message to a specific subscriber (by subscriber ID)
-void addMessageToSubscriberQueue(PubDataStruct* pubData, int subscriberId, const char* message) {
-
+//sending our message to the subscribers
+void addMessageToSubscriberQueue(PubDataStruct* pubData, const char* message) {
     EnterCriticalSection(&pubData->criticalSection);
-
     ListNode* currentNode = pubData->subscribersList.head;
 
     while (currentNode) {
@@ -74,18 +74,10 @@ void addMessageToSubscriberQueue(PubDataStruct* pubData, int subscriberId, const
 }
 
 // Get the current number of subscribers
-int getCurrentSubscribers(PubDataStruct* pubData) {
+unsigned short getCurrentSubscribers(PubDataStruct* pubData) {
     EnterCriticalSection(&pubData->criticalSection);
-    int count = pubData->currentSubscribers;
+    unsigned short count = get_size(&(pubData->subscribersList));
     LeaveCriticalSection(&pubData->criticalSection);
     return count;
-}
-
-// Check if there are any subscribers                          
-bool hasSubscribers(PubDataStruct* pubData) {
-    EnterCriticalSection(&pubData->criticalSection);
-    bool hasSubs = (pubData->currentSubscribers > 0);
-    LeaveCriticalSection(&pubData->criticalSection);
-    return hasSubs;
 }
 

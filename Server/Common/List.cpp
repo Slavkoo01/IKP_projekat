@@ -126,3 +126,20 @@ void remove_data(List* list, void* data, bool (*compare_func)(void*, void*)) {
         current = current->next;
     }
 }
+
+bool contains_data(List* list, void* data, bool (*compare_func)(void*, void*)) {
+    if (is_empty(list)) return false;
+
+    ListNode* current = list->head;
+
+    while (current) {
+
+        if (compare_func(current->data, data)) {
+
+            return true;
+        }
+        current = current->next;
+    }
+
+    return false;
+}
