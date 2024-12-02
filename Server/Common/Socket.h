@@ -20,6 +20,7 @@
 
 bool InitializeWindowsSockets();
 SOCKET setupClientSocket(const char* serverAddress, unsigned short port);
+SOCKET setupListenerSocket(unsigned short port);
 bool sendMessage(SOCKET socket, const char* message, int messageSize);
 bool receiveMessage(SOCKET socket,char* response,int bufferSize);
 void socketCleanUp(SOCKET socket, bool WSAClose);

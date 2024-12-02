@@ -22,8 +22,9 @@ typedef struct Dictionary {
 // Function prototypes
 void initialize_dictionary(Dictionary* dict, size_t key_size, size_t value_size);
 void add_entry(Dictionary* dict, void* key, void* value);
-bool get_value(const Dictionary* dict, void* key, void* value, int (*cmp_func)(void*, void*));
-void remove_entry(Dictionary* dict, void* key, int (*cmp_func)(void*, void*));
+bool get_value(const Dictionary* dict, void* key, void* value, bool (*cmp_func)(void*, void*));
+void remove_entry(Dictionary* dict, void* key, bool (*cmp_func)(void*, void*));
+bool contains_value(const Dictionary* dict, void* key, bool (*cmp_func)(void*, void*));
 void display_dictionary(const Dictionary* dict, void (*print_func)(void*, void*));
 bool is_empty(const Dictionary* dict);
 size_t get_dictionary_size(const Dictionary* dict);

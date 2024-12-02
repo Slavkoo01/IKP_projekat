@@ -12,6 +12,7 @@ void initialize_pool(ThreadPool* pool, size_t num_threads) {
     pool->mutex = CreateMutex(NULL, FALSE, NULL);                    //creating Mutex for sync access List
     pool->cond = CreateEvent(NULL, FALSE, FALSE, NULL);              //event that indicates that we got a new task
     pool->stop = false;                                         
+    pool->running_threads = 0;
 
     for (size_t i = 0; i < num_threads; ++i) {              
         pool->threads[i] = CreateThread(NULL, 0, worker_thread, (void*)pool, 0, NULL);
@@ -63,6 +64,7 @@ DWORD WINAPI worker_thread(LPVOID arg) {                            //LPVOID its
             TaskNode* task_helper_node = *task_node;
 
             pop_front(&pool->task_list);
+            ++(pool->running_threads);
 
             ReleaseMutex(pool->mutex);  //granting access after getting our thread
 
@@ -75,6 +77,10 @@ DWORD WINAPI worker_thread(LPVOID arg) {                            //LPVOID its
 
             ReleaseMutex(pool->mutex);                                  //granting access instantly
         }
+       
+        WaitForSingleObject(pool->mutex, INFINITE);                 
+        --(pool->running_threads);
+        ReleaseMutex(pool->mutex);
     }
     return 0;
 }
@@ -95,5 +101,9 @@ void destroy_pool(ThreadPool* pool) {
     CloseHandle(pool->mutex);
     CloseHandle(pool->cond);
     clear_list(&pool->task_list); // Clear all tasks
+}
+
+unsigned short get_running_threads(ThreadPool* pool) {
+    return pool->running_threads;
 }
 

@@ -1,18 +1,42 @@
+#include "PublisherHandlers.h"
 
-//implementation of the headers
-//
-//we will have a RequestHandler function, which we using for accepting requests from publishers
-//and that handler will create a new thread when we accept a new request
+DWORD WINAPI publisherRequestHandler(LPVOID lpParam){
 
-//also a PublisherHandler function which will do the communication Logic between the Pub and server
+	TaskData* taskData;
+	sockaddr_in clientAddr;
+	int clientAddrSize = sizeof(clientAddr);
+	ServerDataStruct* serverData = (ServerDataStruct*)lpParam;
+	serverData->publiserListener = setupListenerSocket(DEFAULT_PUBLISHER_PORT);
+	
+	if (serverData->publiserListener == INVALID_SOCKET) {
+		//error handling
+	}
 
-//PublisherRequestHandler(Publisher Dictionary,List PubId's): called just 1, setting up a listening socket,
-//after we got a connection we access the threadPool (can be inside the PublisherRequestHandler)
-// 
-//and creating a  PublisherHandler(Socket-we got that after accepting a request,PublisherDictionary)
+	while (true) {
 
+		SOCKET clientSocket = accept(serverData->publiserListener, (SOCKADDR*)&clientAddr, &clientAddrSize);
 
-//PublisherHandler: executing the basic init message, waiting for PubId, check if used
-//if everything okey then init a pubDataStruct, adding to the Dic, then in while(true) reciving request
+		if(clientSocket == INVALID_SOCKET) {
+			int error = WSAGetLastError();
+			if (error == WSAEINTR) {
+				//the main thread closed our listener,so we have to start the shutdown also for this thread
+				//free....
+				break;
+			}
+		}
 
-//maybe publisherHandler doesn't have to be in the header, bcs that will just be a "priv" method
+		taskData = (TaskData*)malloc(sizeof(TaskData));
+		taskData->serverData = serverData;
+		taskData->socket = clientSocket;
+
+		enqueue_task(&serverData->PubHandlerThreadPool, publisherHandler, taskData);
+	}
+}
+
+//should be "private" bcs is not used from outside
+void publisherHandler(void* arg) {
+	TaskData taskData = *((TaskData*)arg);
+
+	//reciving the init message, checking if the ID is used, if not creating the struct for the publisher, then add to the dictionar
+	//and starting the reciving the messages
+}

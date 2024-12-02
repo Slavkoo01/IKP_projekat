@@ -1,9 +1,8 @@
 #ifndef PUBLISHERDATA_H
 #define PUBLISHERDATA_H
 
-#include "SubscriberData.h"
 #include <Dictionary.h>
-#include <List.h>
+#include "SubscriberData.h"
 
 typedef struct PubDataStruct {
     unsigned short maxSubscribers;              // Max number of subscribers

@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "Dictionary.h"
 #include <stdlib.h>
 #include <string.h>
@@ -9,6 +10,18 @@ void initialize_dictionary(Dictionary* dict, size_t key_size, size_t value_size)
     dict->value_size = value_size;
     dict->size = 0;
 }
+
+bool contains_value(const Dictionary* dict, void* key, bool (*cmp_func)(void*, void*)) {
+    DictNode* current = dict->head;
+    while (current) {
+        if (cmp_func(key, current->key) == true) {
+            return true;
+        }
+        current = current->next;
+    }
+    return false;
+}
+
 
 void add_entry(Dictionary* dict, void* key, void* value) {
     DictNode* new_node = (DictNode*)malloc(sizeof(DictNode));
@@ -22,10 +35,10 @@ void add_entry(Dictionary* dict, void* key, void* value) {
     dict->size++;
 }
 
-bool get_value(const Dictionary* dict, void* key, void* value, int (*cmp_func)(void*, void*)) {
+bool get_value(const Dictionary* dict, void* key, void* value, bool (*cmp_func)(void*, void*)) {
     DictNode* current = dict->head;
     while (current) {
-        if (cmp_func(key, current->key) == 0) {
+        if (cmp_func(key, current->key) == true) {
             memcpy(value, current->value, dict->value_size);
             return true;
         }
@@ -34,10 +47,10 @@ bool get_value(const Dictionary* dict, void* key, void* value, int (*cmp_func)(v
     return false;
 }
 
-void remove_entry(Dictionary* dict, void* key, int (*cmp_func)(void*, void*)) {
+void remove_entry(Dictionary* dict, void* key, bool (*cmp_func)(void*, void*)) {
     DictNode** current = &dict->head;
     while (*current) {
-        if (cmp_func(key, (*current)->key) == 0) {
+        if (cmp_func(key, (*current)->key) == true) {
             DictNode* temp = *current;
             *current = (*current)->next;
             free(temp->key);
@@ -76,4 +89,3 @@ void clear_dictionary(Dictionary* dict) {
     }
     dict->size = 0;
 }
-#include "pch.h"

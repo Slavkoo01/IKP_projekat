@@ -13,6 +13,34 @@ bool InitializeWindowsSockets()
 	return true;
 }
 
+SOCKET setupListenerSocket(unsigned short port) {
+
+	SOCKET listenerSocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+
+	if (listenerSocket == INVALID_SOCKET) {
+		return INVALID_SOCKET;
+	}
+
+	sockaddr_in serverAddr;
+	memset(&serverAddr, 0, sizeof(serverAddr));
+
+	serverAddr.sin_family = AF_INET;
+	serverAddr.sin_port = htons(port);  
+	serverAddr.sin_addr.s_addr = INADDR_ANY; 
+
+	if (bind(listenerSocket, (SOCKADDR*)&serverAddr, sizeof(serverAddr)) == SOCKET_ERROR) {
+		closesocket(listenerSocket);
+		return INVALID_SOCKET;
+	}
+
+	if (listen(listenerSocket, SOMAXCONN) == SOCKET_ERROR) {
+		closesocket(listenerSocket);
+		return INVALID_SOCKET;
+	}
+
+	return listenerSocket;
+}
+
 SOCKET setupClientSocket(const char* serverAddress, unsigned short port) {
 
 		SOCKET socket = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);

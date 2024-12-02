@@ -141,12 +141,14 @@
   <ItemGroup>
     <ClCompile Include="PublisherHandlers.cpp" />
     <ClCompile Include="Server.cpp" />
+    <ClCompile Include="ServerData.cpp" />
     <ClCompile Include="SubscriberHandlers.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="PublisherData.cpp" />
     <ClInclude Include="PublisherData.h" />
     <ClInclude Include="PublisherHandlers.h" />
+    <ClInclude Include="ServerData.h" />
     <ClInclude Include="SubscriberData.cpp" />
     <ClInclude Include="SubscriberData.h" />
     <ClInclude Include="SubscriberHandlers.h" />

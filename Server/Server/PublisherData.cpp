@@ -41,7 +41,7 @@ bool addSubscriber(PubDataStruct* pubData, unsigned short subscriberId, SubDataS
 
         if (contains_data(&(pubData)->subscribersList, &subscriberId, compareSubscribers)) {        
             LeaveCriticalSection(&pubData->criticalSection);
-            return true;                                            //our target to add the subscriber, and if already added then we got our target
+            return false;                                            
         }
 
         push_front(&(pubData->subscribersList), (void*)subData);    //we added our pointer to the struct
