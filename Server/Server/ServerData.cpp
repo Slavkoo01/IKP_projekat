@@ -1,7 +1,7 @@
 #include "ServerData.h"
 
 bool compareSubsciberID(void* sub1, void* sub2) {
-    if (((SubDataStruct*)sub2)->subscriberIdentificator == *((unsigned short*)sub1)) {
+    if(*((unsigned short*)sub2) == *((unsigned short*)sub1)) {
         return true;
     }
     else {
@@ -10,7 +10,7 @@ bool compareSubsciberID(void* sub1, void* sub2) {
 }
 
 bool comparePublisherID(void* pub1, void* pub2) {
-    if (((PubDataStruct*)pub2)->publisherIdentificator == *((unsigned short*)pub1)) {
+    if (*((unsigned short*)pub2) == *((unsigned short*)pub1)) {
         return true;
     }
     else {
@@ -43,8 +43,15 @@ void cleanuUpServerDataStruct(ServerDataStruct* serverData) {
 
     ListNode* Publisher = (serverData->PublisherIdList).head;
 
-    while (Publisher) {
-        closesocket(*((PubDataStruct*)(Publisher))->socket);        //like that we close all the pubSockets->
+    unsigned short id = 0;
+    PubDataStruct* pubData;
+
+    while (Publisher) {                     //for subscribers no need bcs they will be forced to close themself bcs subscriptionNum==0;
+        id =*((unsigned short*)Publisher->data);
+        if (get_value(&(serverData->PublishersDictionary), &id, &pubData, comparePublisherID)) {
+            closesocket((*pubData).socket);
+        }
+                                                                    //like that we close all the pubSockets->
         Publisher = Publisher->next;                                //The threads will close on own
     }                                                               //All thread will access the SubDictionaries
                                                                     //and decrement the currentPublisher

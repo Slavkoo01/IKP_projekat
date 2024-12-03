@@ -18,6 +18,14 @@ int main() {
 
     initializeServerDataStruct(serverDataStruct,publisherRequestHandler);
 
+    std::cout << "Type something to close the app" << std::endl;
+    char c;
+    std::cin >> c;
+
+
+
+    //TODO more checking on DataServer, i fixed some buggs, but there is chance for more
+
     cleanuUpServerDataStruct(serverDataStruct);
     free(serverDataStruct);
     return 0;

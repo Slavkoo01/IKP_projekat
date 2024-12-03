@@ -12,7 +12,7 @@ bool compareSubscribers(void* sub1, void* sub2) {
 }
 
 // Initialize the PubDataStruct
-void initializePubDataStruct(PubDataStruct* pubData, unsigned short publisherId, unsigned short maxSubscribers, SOCKET* socket){
+void initializePubDataStruct(PubDataStruct* pubData, unsigned short publisherId, unsigned short maxSubscribers, SOCKET socket){
     pubData->socket = socket;
     pubData->maxSubscribers = maxSubscribers;
     pubData->publisherIdentificator = publisherId;     

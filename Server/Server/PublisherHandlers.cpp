@@ -40,7 +40,7 @@ void publisherHandler(void* arg) {
 		free(arg);
 		return;
 	}
-	else {
+	else if (bytesReceived < 0) {
 		int error = WSAGetLastError();
 		if (error == WSAETIMEDOUT) {
 			std::cout << "The Publihser didn't send the init message, timeout happened" << std::endl;
@@ -70,7 +70,7 @@ void publisherHandler(void* arg) {
 		return;
 	}
 
-	initializePubDataStruct(pubData, pubIdentificator, MAX_PUBLISHER_NUM, &taskData.socket);
+	initializePubDataStruct(pubData, pubIdentificator, MAX_PUBLISHER_NUM, taskData.socket);
 
 	if (!addPublisher(taskData.serverData, pubData)) {
 		unsigned short err_id_exists = ERR_ID_EXISTS;
@@ -96,6 +96,19 @@ void publisherHandler(void* arg) {
 		return;
 	}
 
+	unsigned short req_accepted = REQ_ACCEPTED;
+
+	if (!sendMessage(taskData.socket, (const char*)&req_accepted, sizeof(unsigned short)))
+	{
+		std::cout << "Failed to send success message to the Publisher , pubID:" << pubIdentificator << std::endl;
+		removePublisher(taskData.serverData, pubIdentificator);
+		closesocket(taskData.socket);
+		cleanupPubDataStruct(pubData);
+		free(pubData);
+		free(arg);
+		return;
+	}
+	
 	//start to recv the messages
 	while (true) {
 
