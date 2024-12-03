@@ -1,13 +1,13 @@
-#ifndef PUBLISHER_HANDLER_H
-#define PUBLISHER_HANDLER_H
-
 #include "ServerData.h"
 
-typedef struct TaskData {   
+#define MAX_PUBLISHER_NUM 20
+
+struct TaskData {
+
     ServerDataStruct* serverData;
     SOCKET socket;
-}TaskData;
 
+};
+
+void publisherHandler(void* arg);
 DWORD WINAPI publisherRequestHandler(LPVOID lpParam);
-
-#endif

@@ -76,7 +76,7 @@ void addMessageToSubscriberQueue(PubDataStruct* pubData, const char* message) {
 // Get the current number of subscribers
 unsigned short getCurrentSubscribers(PubDataStruct* pubData) {
     EnterCriticalSection(&pubData->criticalSection);
-    unsigned short count = get_size(&(pubData->subscribersList));
+    unsigned short count =(unsigned short) get_size(&(pubData->subscribersList));
     LeaveCriticalSection(&pubData->criticalSection);
     return count;
 }

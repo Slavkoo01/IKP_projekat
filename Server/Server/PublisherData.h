@@ -1,16 +1,16 @@
-#ifndef PUBLISHERDATA_H
-#define PUBLISHERDATA_H
+#pragma once
 
-#include <Dictionary.h>
 #include "SubscriberData.h"
 
-typedef struct PubDataStruct {
+#include <Dictionary.h>
+
+typedef struct PubDataStruct{
     unsigned short maxSubscribers;              // Max number of subscribers
     unsigned short publisherIdentificator;      //Identificator for the publisher
     CRITICAL_SECTION criticalSection;           //Critical section for consistency 
     List subscribersList;                       //List of pointers to the subscribers
     SOCKET* socket;                             //At closing the app we can from another method to close the socket, then the thread will be closed too
-} PubDataStruct;                                //bcs the publisherHandlerThread will get iResult<0
+}PubDataStruct;                                //bcs the publisherHandlerThread will get error when we closing that socket from the main
 
 void initializePubDataStruct(PubDataStruct* pubData,unsigned short publisherId, unsigned short maxSubscribers, SOCKET* socket);
 void cleanupPubDataStruct(PubDataStruct* pubData);
@@ -18,5 +18,3 @@ bool addSubscriber(PubDataStruct* pubData, unsigned short subscriberId, SubDataS
 void removeSubscriber(PubDataStruct* pubData, unsigned short subscriberId);
 void addMessageToSubscriberQueue(PubDataStruct* pubData, const char* message);
 unsigned short getCurrentSubscribers(PubDataStruct* pubData);
-
-#endif

@@ -19,6 +19,7 @@ bool comparePublisherID(void* pub1, void* pub2) {
 }
 //adding param:, DWORD(WINAPI* subReqHandler)(LPVOID))
 void initializeServerDataStruct(ServerDataStruct* serverData, DWORD(WINAPI* pubReqHandler)(LPVOID)){
+
     initialize_dictionary(&(serverData->PublishersDictionary), sizeof(unsigned short), sizeof(PubDataStruct*));
     initialize_dictionary(&(serverData->SubscriberDictionary), sizeof(unsigned short), sizeof(SubDataStruct*));
     initialize_list(&(serverData->PublisherIdList), sizeof(unsigned short));

@@ -5,11 +5,11 @@
 int main() {
 
 	//Initialize the library, and the variables
-	int iResult=0;
+	int iResult = 0;
 	char* messageToSend;
-	unsigned short serverResponse=0;
+	unsigned short serverResponse = 0;
 	unsigned short publisherIdentificator = 0;
-	SOCKET publisherSocket=INVALID_SOCKET;
+	SOCKET publisherSocket = INVALID_SOCKET;
 
 	if (InitializeWindowsSockets() == false)
 	{
@@ -36,19 +36,19 @@ int main() {
 		printf("Publisher socket creation and connect to the server failed with error: %ld\n", WSAGetLastError());
 		WSACleanup();
 		return 1;
-	}	
+	}
 
 	//Sending the "Init" message, (the publisherID)
 	publisherIdentificator = htons(publisherIdentificator);
 
-	if (!sendMessage(publisherSocket,(const char*) &publisherIdentificator,sizeof(unsigned short))) {
+	if (!sendMessage(publisherSocket, (const char*)&publisherIdentificator, sizeof(unsigned short))) {
 		std::cout << "Error at sending data to the server" << WSAGetLastError() << std::endl;
 		socketCleanUp(publisherSocket, true);
 		return 1;
 	}
 
 	//Reciving the response from the server
-	if (!receiveMessage(publisherSocket,(char*)(&serverResponse), sizeof(serverResponse))) {
+	if (!receiveMessage(publisherSocket, (char*)(&serverResponse), sizeof(serverResponse))) {
 		std::cout << "Error at reciving data from the server" << WSAGetLastError() << std::endl;
 		socketCleanUp(publisherSocket, true);
 		return 1;
@@ -69,7 +69,6 @@ int main() {
 
 	//We start to send out our messages
 	std::cout << "We are now a publisher, we can send our messages" << std::endl;
-	char choice;
 
 	messageToSend = (char*)malloc(sizeof(char) * DEFAULT_MESSAGE_SIZE);
 
@@ -86,15 +85,26 @@ int main() {
 
 		if (fgets(messageToSend, DEFAULT_MESSAGE_SIZE, stdin) == NULL) {
 			std::cout << "Error reading input" << std::endl;
-			continue; 
+			continue;
 		}
 
-		if (messageToSend[0] == '\n') {
+		size_t messageLength = strlen(messageToSend);
+		if (messageLength > 0 && messageToSend[messageLength - 1] == '\n') {
+			messageToSend[messageLength - 1] = '\0';
+			messageLength--;
+		}
+
+		if (messageLength == (DEFAULT_MESSAGE_SIZE - 1) && messageToSend[messageLength - 1] != '\0') {
+			int ch;
+			while ((ch = getchar()) != '\n' && ch != EOF);
+		}
+
+		if (messageLength == 0) {
 			std::cout << "Exiting the app" << std::endl;
 			break;
 		}
 
-		if (!sendMessage(publisherSocket, messageToSend, DEFAULT_MESSAGE_SIZE)) {
+		if (!sendMessage(publisherSocket, messageToSend,(int)messageLength)) {
 			std::cout << "Error sending the message" << std::endl;
 			break;
 		}

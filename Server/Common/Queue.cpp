@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "Queue.h"
 #include <stdlib.h>
 #include <string.h>
@@ -51,4 +52,3 @@ void clear_queue(Queue* queue) {
         dequeue(queue);
     }
 }
-#include "pch.h"

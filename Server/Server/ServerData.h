@@ -1,9 +1,9 @@
-#ifndef SERVERDATA_H
-#define SERVERDATA_H
+#pragma once
 
-#include <Socket.h>
-#include <ThreadPool.h>
 #include "PublisherData.h"
+
+#include <ThreadPool.h>
+#include <iostream>
 
 #define THREADPOOL_SIZE 20
 
@@ -29,5 +29,3 @@ bool addPublisher(ServerDataStruct* serverData, PubDataStruct* pubDataStruct);
 bool addSubscriber(ServerDataStruct* serverData, SubDataStruct* subDataStruct);
 void removePublisher(ServerDataStruct* serverData, unsigned short publisherID);
 void removeSubscriber(ServerDataStruct* serverData, unsigned short subscriberID);
-
-#endif

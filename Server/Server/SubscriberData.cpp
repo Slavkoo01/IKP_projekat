@@ -1,9 +1,9 @@
 #include "SubscriberData.h"
 
 //not to add to the Header file,bcs that function used only isnide that method so we should keep it "private"
-bool comparePublisherID(void* sub1, void* sub2) {
+bool comparePublishers(void* sub1, void* sub2) {
 
-    if ( *((unsigned short*)sub1) == *((unsigned short*)sub2)) {
+    if (*((unsigned short*)sub1) == *((unsigned short*)sub2)) {
         return true;
     }
     else {
@@ -13,8 +13,8 @@ bool comparePublisherID(void* sub1, void* sub2) {
 
 //Initialize the SubDataStruct
 void initializeSubDataStruct(SubDataStruct* subData) {
-    initialize_queue(&(subData->messageQueue),DEFAULT_MESSAGE_SIZE);
-    initialize_list(&(subData->subscribedPublishers), sizeof(unsigned short));       
+    initialize_queue(&(subData->messageQueue), DEFAULT_MESSAGE_SIZE);
+    initialize_list(&(subData->subscribedPublishers), sizeof(unsigned short));
     InitializeCriticalSection(&subData->criticalSection);
     subData->semaphore = CreateSemaphore(nullptr, 0, LONG_MAX, nullptr);              //?Adding here check for errors, also we shoudl add to the other methods
 }
@@ -30,7 +30,7 @@ void cleanupSubDataStruct(SubDataStruct* subData) {
 // Push a message into the queue
 void pushMessage(SubDataStruct* subData, const char* message) {
     EnterCriticalSection(&subData->criticalSection);
-    enqueue(&(subData->messageQueue),(void*)message);
+    enqueue(&(subData->messageQueue), (void*)message);
     LeaveCriticalSection(&subData->criticalSection);
     ReleaseSemaphore(subData->semaphore, 1, nullptr);                       // Signal that a new message is available
 }
@@ -59,9 +59,9 @@ void dequeueMessage(SubDataStruct* subData) {
 }
 
 //adding a new publisherId to the list
-void addPublisherId(SubDataStruct* subData,unsigned short publisherId){
+void addPublisherId(SubDataStruct* subData, unsigned short publisherId) {
     EnterCriticalSection(&subData->criticalSection);
-    if (contains_data(&(subData->subscribedPublishers), &publisherId, comparePublisherID)) {
+    if (contains_data(&(subData->subscribedPublishers), &publisherId, comparePublishers)) {
         LeaveCriticalSection(&subData->criticalSection);                         //publisher already added
         return;
     }
@@ -72,14 +72,14 @@ void addPublisherId(SubDataStruct* subData,unsigned short publisherId){
 ///if the publisher connection closes, or the pubsubManager unsubscribe us
 void removePublisherId(SubDataStruct* subData, unsigned short publisherId) {
     EnterCriticalSection(&subData->criticalSection);
-    remove_data(&(subData->subscribedPublishers), &publisherId, comparePublisherID);
+    remove_data(&(subData->subscribedPublishers), &publisherId, comparePublishers);
     LeaveCriticalSection(&subData->criticalSection);
     ReleaseSemaphore(subData->semaphore, 1, nullptr);                       // thread like that will wake up and check if there is any subscribtion left
 }
 
 //if the thread should close or not
-bool shouldCloseConnection(SubDataStruct* subData) {               
-    EnterCriticalSection(&subData->criticalSection);                
+bool shouldCloseConnection(SubDataStruct* subData) {
+    EnterCriticalSection(&subData->criticalSection);
     bool shouldClose = (get_size(&(subData->subscribedPublishers)) == 0);
     LeaveCriticalSection(&subData->criticalSection);
     return shouldClose;

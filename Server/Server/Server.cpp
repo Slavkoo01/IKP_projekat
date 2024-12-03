@@ -1,6 +1,7 @@
+#include "SubscriberData.h"
+#include "PublisherData.h"
 #include "ServerData.h"
 #include "PublisherHandlers.h"
-#include <iostream>
 
 int main() {
     ServerDataStruct* serverDataStruct=(ServerDataStruct*)malloc(sizeof(ServerDataStruct));
@@ -15,7 +16,7 @@ int main() {
         return 1;
     }
 
-    initializeServerDataStruct(serverDataStruct);
+    initializeServerDataStruct(serverDataStruct,publisherRequestHandler);
 
     cleanuUpServerDataStruct(serverDataStruct);
     free(serverDataStruct);
