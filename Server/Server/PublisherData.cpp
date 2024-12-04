@@ -13,10 +13,21 @@ bool compareSubscribers(void* sub1, void* sub2) {
 
 // Initialize the PubDataStruct
 void initializePubDataStruct(PubDataStruct* pubData, unsigned short publisherId, unsigned short maxSubscribers, SOCKET socket){
+
+    //socket treba da bi smo mogli da zaustavimo thread iz main-a,
+    //jer ako iz main-a zatvorimo socket, onda u publisherHandlerThread mi izvrsimo svoj posao
     pubData->socket = socket;
+    //max subscriberNumber
     pubData->maxSubscribers = maxSubscribers;
+    //Identificator publisheri
     pubData->publisherIdentificator = publisherId;     
+    //kriticna sekcija
     InitializeCriticalSection(&pubData->criticalSection);
+
+    //imamo listu pokazivaca za subscriberData struct,
+    //jer ako Subscriber zeli da subscribuje, on ce imati svoj SubDataStruct, pa on doda pokazivac na subDataStruct ovde,
+    //pa mi u publisherHandler Thread-u kad dobijemo message, onda immao pokazivace na svakom subscriber-a pa mozemo message
+    //da dodamo u Queue koji nalazi u subDataStruct
     initialize_list(&(pubData->subscribersList), sizeof(SubDataStruct*));
 }
 
@@ -34,7 +45,12 @@ void cleanupPubDataStruct(PubDataStruct* pubData) {
 }
 
 // Add a subscriber (if there is space)
-bool addSubscriber(PubDataStruct* pubData, unsigned short subscriberId, SubDataStruct* subData) {       
+bool addSubscriber(PubDataStruct* pubData, unsigned short subscriberId, SubDataStruct* subData) {  
+
+
+    //kad subscriberHandler thread dobije zahtev da on zeli da napravi subscription
+    //onda subscriberHandler pomocu id-a i pubDictionary nalazi PubDataStruct i proba da izvrsi pretplatu
+    //ako je ovo true onda izvrsimo dodavnje publisherID unutar SubDataStruct
     EnterCriticalSection(&pubData->criticalSection);
 
     if ((unsigned short)get_size(&(pubData->subscribersList)) < pubData->maxSubscribers) {
@@ -55,7 +71,12 @@ bool addSubscriber(PubDataStruct* pubData, unsigned short subscriberId, SubDataS
 
 // Remove a subscriber (decrement count and clear the subscriber data)
 void removeSubscriber(PubDataStruct* pubData, unsigned short subscriberId) {
+    
     EnterCriticalSection(&pubData->criticalSection);
+
+    //ovo jeste metod koji obrisuje pokazivac na subscriberDatasrtuct u publisherDataStruct
+
+
     remove_data(&(pubData->subscribersList), (void*)subscriberId, compareSubscribers);
     LeaveCriticalSection(&pubData->criticalSection);
 }
@@ -65,7 +86,9 @@ void addMessageToSubscriberQueue(PubDataStruct* pubData, const char* message) {
     EnterCriticalSection(&pubData->criticalSection);
     ListNode* currentNode = pubData->subscribersList.head;
 
+    //iteriramo preko svakog subscribera koji imamo u publisherDataStruct, jer kad oni connectuje na server onda dodaju svoj pointer ovde u pubDataStruct
     while (currentNode) {
+        //i za svakog subscribera u queue dodamo message koji smo dobili u pbulisherHandler-u
         pushMessage((SubDataStruct*)(currentNode->data), message);                          //Adding the message
         currentNode = currentNode->next;
     }

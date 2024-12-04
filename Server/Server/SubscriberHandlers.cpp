@@ -4,6 +4,7 @@
 
 //SubscriberRequestHandler(Dic SubDictionary)
 //accepting the sub requests, creating a new thread for that
+//here we use the subThreadPool
 
 //SubscriberHandler(socket, dic subdictionary)
 

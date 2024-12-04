@@ -30,14 +30,18 @@ void cleanupSubDataStruct(SubDataStruct* subData) {
 // Push a message into the queue
 void pushMessage(SubDataStruct* subData, const char* message) {
     EnterCriticalSection(&subData->criticalSection);
+    //dodavanje message-a u queue
     enqueue(&(subData->messageQueue), (void*)message);
     LeaveCriticalSection(&subData->criticalSection);
+    //realesujemo semaphore, pa ako do sada je sleep-ovao subscriberHandlerThread, onda ovako 
+    //probudimo pa moze da pocinje da salje poruke
     ReleaseSemaphore(subData->semaphore, 1, nullptr);                       // Signal that a new message is available
 }
 
 // Get a message from the queue
 const char* getMessage(SubDataStruct* subData) {
     EnterCriticalSection(&subData->criticalSection);
+    //ovaj metod pozivamo da bi smo mogli da posaljemo message u subscriberHandler thread
     if (is_empty(&(subData->messageQueue))) {
         LeaveCriticalSection(&subData->criticalSection);
         return NULL;                                                        //we shouldn't be able to get in that part but better to check it
@@ -49,6 +53,8 @@ const char* getMessage(SubDataStruct* subData) {
 
 //after we got the message with getMessage, and we sent out, we can now dequeue
 void dequeueMessage(SubDataStruct* subData) {
+
+    //kad uspesno posaljemo message onda i  obrisemo iz queue, pa ide u thread: getMessage, send, deqqueueu
     EnterCriticalSection(&subData->criticalSection);
     if (is_empty(&(subData->messageQueue))) {
         LeaveCriticalSection(&subData->criticalSection);
@@ -60,8 +66,12 @@ void dequeueMessage(SubDataStruct* subData) {
 
 //adding a new publisherId to the list
 void addPublisherId(SubDataStruct* subData, unsigned short publisherId) {
+
+    //kad smo uspesno izvrsili subscriptiona, onda sacuvamo id za taj publisher
+    //izvrsavanje pretplatu ide u publisherHandler thread
+
     EnterCriticalSection(&subData->criticalSection);
-    if (contains_data(&(subData->subscribedPublishers), &publisherId, comparePublishers)) {
+    if (contains_data(&(subData->subscribedPublishers), &publisherId, comparePublishers)) {     //ako imamo duplikati
         LeaveCriticalSection(&subData->criticalSection);                         //publisher already added
         return;
     }
@@ -72,8 +82,13 @@ void addPublisherId(SubDataStruct* subData, unsigned short publisherId) {
 ///if the publisher connection closes, or the pubsubManager unsubscribe us
 void removePublisherId(SubDataStruct* subData, unsigned short publisherId) {
     EnterCriticalSection(&subData->criticalSection);
+
+    //obrisemo iz lista
     remove_data(&(subData->subscribedPublishers), &publisherId, comparePublishers);
     LeaveCriticalSection(&subData->criticalSection);
+    //i probudimo publisherHandler Thread, jer ako list publishera postane prazan -> nemamo pretplatu ->
+    //i moramo da zatvaramo konnekciju sa subscribera
+    //pa relesujemo semaphore pa taj thread moze da poziva shoudlCloseConnection da odredi da li on mora da zatvara konnekciju ili ne
     ReleaseSemaphore(subData->semaphore, 1, nullptr);                       // thread like that will wake up and check if there is any subscribtion left
 }
 

@@ -27,5 +27,5 @@ void initializeServerDataStruct(ServerDataStruct* serverData, DWORD (WINAPI* pub
 void cleanuUpServerDataStruct(ServerDataStruct* serverData);
 bool addPublisher(ServerDataStruct* serverData, PubDataStruct* pubDataStruct);
 bool addSubscriber(ServerDataStruct* serverData, SubDataStruct* subDataStruct);
-void removePublisher(ServerDataStruct* serverData, unsigned short publisherID);
-void removeSubscriber(ServerDataStruct* serverData, unsigned short subscriberID);
+void removePublisher(ServerDataStruct* serverData, PubDataStruct* pubData);
+void removeSubscriber(ServerDataStruct* serverData, SubDataStruct* subData);

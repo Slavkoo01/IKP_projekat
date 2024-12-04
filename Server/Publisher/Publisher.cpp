@@ -56,6 +56,7 @@ int main() {
 
 	serverResponse = ntohs(serverResponse);
 
+	//checking if we became a publisher or got some kind of error
 	if (serverResponse == ERR_ID_EXISTS) {
 		std::cout << "Identificator already in use" << std::endl;
 		socketCleanUp(publisherSocket, true);
@@ -80,9 +81,11 @@ int main() {
 
 	while (true)
 	{
+		//deleting all the values inside our buffer
 		memset(messageToSend, 0, sizeof(char) * DEFAULT_MESSAGE_SIZE);
 		std::cout << "Enter the message you want to send (press Enter to quit):" << std::endl;
 
+		//inputing our message
 		if (fgets(messageToSend, DEFAULT_MESSAGE_SIZE, stdin) == NULL) {
 			std::cout << "Error reading input" << std::endl;
 			continue;
@@ -99,17 +102,20 @@ int main() {
 			while ((ch = getchar()) != '\n' && ch != EOF);
 		}
 
+		//stopping the publisher
 		if (messageLength == 0) {
 			std::cout << "Exiting the app" << std::endl;
 			break;
 		}
 
+		//Sending message to the server
 		if (!sendMessage(publisherSocket, messageToSend,(int)messageLength)) {
 			std::cout << "Error sending the message" << std::endl;
 			break;
 		}
 	}
 
+	//Cleanup
 	free(messageToSend);
 	socketCleanUp(publisherSocket, true);
 

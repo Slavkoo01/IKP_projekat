@@ -4,6 +4,16 @@
 #include "PublisherHandlers.h"
 
 int main() {
+
+    //ja stavio sam komentare otprilike na svakom funkciju
+    //najlakse ako ovde pocinjes redom da ulazis u funkcijama koji pozivam
+
+    //mozda negde nesto neradi, msm funkcije koji pozivam oni radi, ali ne garantujem za svakog funkcija
+    //i mozda lakse ako pratis diagram, jer dosta pomogne to da bi mogao da ispratis sve ovde
+
+
+
+
     ServerDataStruct* serverDataStruct=(ServerDataStruct*)malloc(sizeof(ServerDataStruct));
 
     if (serverDataStruct == NULL) {
@@ -16,15 +26,16 @@ int main() {
         return 1;
     }
 
+    //Initializating the DataStruct for the server
+    //The publisherRequestHandler does contains the part where we listens connection request for someone to became a publisher
+
+    //TODO moramo da dodamo ovde i function koji handluje sa zahtevima da neko zeli da postane subscriber (subscriberRequestHandler)
     initializeServerDataStruct(serverDataStruct,publisherRequestHandler);
 
     std::cout << "Type something to close the app" << std::endl;
     char c;
     std::cin >> c;
 
-
-
-    //TODO more checking on DataServer, i fixed some buggs, but there is chance for more
 
     cleanuUpServerDataStruct(serverDataStruct);
     free(serverDataStruct);
