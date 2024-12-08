@@ -12,11 +12,13 @@ bool comparePublishers(void* sub1, void* sub2) {
 }
 
 //Initialize the SubDataStruct
-void initializeSubDataStruct(SubDataStruct* subData) {
+void initializeSubDataStruct(SubDataStruct* subData, unsigned short subIdentificator, SOCKET socket) {
     initialize_queue(&(subData->messageQueue), DEFAULT_MESSAGE_SIZE);
     initialize_list(&(subData->subscribedPublishers), sizeof(unsigned short));
     InitializeCriticalSection(&subData->criticalSection);
-    subData->semaphore = CreateSemaphore(nullptr, 0, LONG_MAX, nullptr);              //?Adding here check for errors, also we shoudl add to the other methods
+    subData->semaphore = CreateSemaphore(nullptr, 0, LONG_MAX, nullptr);   //?Adding here check for errors, also we shoudl add to the other methods
+    subData->subIdentificator = subIdentificator;
+    subData->socket = socket;
 }
 
 //Clean up the SubDataStruct

@@ -1,20 +1,162 @@
-// Subscriber.cpp : This file contains the 'main' function. Program execution begins and ends there.
-//
-
 #include <iostream>
+#include <thread>
+#include <atomic>
+#include <winsock2.h>
+#include <windows.h>
+#include <ws2tcpip.h>
+#include "Socket.h"  // Include the header file for socket setup
 
-int main()
-{
-    std::cout << "Hello World!\n";
+#define MAX_MESSAGE_SIZE 1024
+
+// Global variables to manage asynchronous operations
+std::atomic<bool> isRunning(true);
+SOCKET clientSocket = INVALID_SOCKET;
+unsigned short subscriberId = 0;
+char* messageToSend = (char*)malloc(sizeof(char) * DEFAULT_MESSAGE_SIZE);
+
+// Function to receive messages asynchronously from the server
+void receiveMessages() {
+    char buffer[MAX_MESSAGE_SIZE];
+    while (isRunning) {
+        int bytesReceived = recv(clientSocket, buffer, MAX_MESSAGE_SIZE - 1, 0);
+
+        if (bytesReceived > 0) {
+            buffer[bytesReceived] = '\0';  // Null-terminate the received string
+            std::cout << "\nServer response: " << buffer << std::endl;
+        }
+        else if (bytesReceived == 0) {
+            std::cout << "Connection closed by server." << std::endl;
+            isRunning = false;
+        }
+        else {
+            std::cerr << "Receive failed with error: " << WSAGetLastError() << std::endl;
+            isRunning = false;
+        }
+    }
+}
+//INIT
+void initMessage() {
+    std::string init_message = "INIT";
+    if (!sendMessage(clientSocket, init_message.c_str(), init_message.length())) {
+        std::cerr << "Failed to send subscribe message.\n";
+    }
+}
+//GETPUBLISHERS
+void getPublishers() {
+    std::string get_publishers_message = "GETPUBLISHERS";
+    if (sendMessage(clientSocket, get_publishers_message.c_str(), get_publishers_message.length())) {
+        std::cout << "Requesting publisher list...\n";
+    }
+    else {
+        std::cerr << "Failed to send get_publishers message.\n";
+    }
 }
 
-// Run program: Ctrl + F5 or Debug > Start Without Debugging menu
-// Debug program: F5 or Debug > Start Debugging menu
+//SUBSCRIBE
+void subscribeMessage() {
+    unsigned short publisherId;
+    std::cout << "Enter Publisher ID to subscribe: ";
+    std::cin >> publisherId;
 
-// Tips for Getting Started: 
-//   1. Use the Solution Explorer window to add/manage files
-//   2. Use the Team Explorer window to connect to source control
-//   3. Use the Output window to see build output and other messages
-//   4. Use the Error List window to view errors
-//   5. Go to Project > Add New Item to create new code files, or Project > Add Existing Item to add existing code files to the project
-//   6. In the future, to open this project again, go to File > Open > Project and select the .sln file
+    std::string subscribe_message = "SUBSCRIBE " + std::to_string(publisherId);
+    if (sendMessage(clientSocket, subscribe_message.c_str(), subscribe_message.length())) {
+        std::cout << "Subscription request sent for Publisher ID " << publisherId << ".\n";
+    }
+    else {
+        std::cerr << "Failed to send subscribe message.\n";
+    }
+}
+//UNSUBSCRIBE
+void unsubscribeMessage() {
+    unsigned short publisherId;
+    std::cout << "Enter Publisher ID to unsubscribe: ";
+    std::cin >> publisherId;
+
+    std::string unsubscribe_message = "UNSUBSCRIBE " + std::to_string(publisherId);
+    if (sendMessage(clientSocket, unsubscribe_message.c_str(), unsubscribe_message.length())) {
+        std::cout << "Unsubscription request sent for Publisher ID " << publisherId << ".\n";
+    }
+    else {
+        std::cerr << "Failed to send unsubscribe message.\n";
+    }
+}
+
+// Function to handle the subscriber menu and actions
+void showMenu() {
+    while (isRunning) {
+        std::cout << "\nSubscriber Menu:\n";
+        std::cout << "1. Subscribe to publisher\n";
+        std::cout << "2. Unsubscribe from publisher\n";
+        std::cout << "3. Get list of publishers\n";
+        std::cout << "4. Exit\n";
+        std::cout << "Enter your choice: ";
+
+        int choice;
+        std::cin >> choice;
+
+        switch (choice) {
+        case 1: {
+            subscribeMessage();
+            break;
+        }
+        case 2: {
+            unsubscribeMessage();
+            break;
+        }
+        case 3: {
+            getPublishers();
+            break;
+        }
+        case 4:
+            isRunning = false;
+            break;
+        default:
+            std::cout << "Invalid choice. Please try again.\n";
+        }
+    }
+}
+
+bool setup() {
+    if (!InitializeWindowsSockets()) {
+        std::cerr << "Winsock initialization failed." << std::endl;
+        return true;
+    }
+
+    // Use the setupClientSocket from the Socket class
+    clientSocket = setupClientSocket(DEFAULT_SERVER_ADDRESS, DEFAULT_SUBSCRIBER_PORT);
+    if (clientSocket == INVALID_SOCKET) {
+        std::cerr << "Failed to connect to server." << std::endl;
+        WSACleanup();
+        return true;
+    }
+
+    initMessage();
+
+    std::cout << "Enter Subscribers Id" << std::endl;
+    std::cin >> subscriberId;
+    sendMessage(clientSocket, (const char*)&subscriberId, sizeof(unsigned short));
+    return false;
+}
+
+// Main function
+int main() {
+
+    if (setup()) return 1;
+   
+    memset(messageToSend, 0, sizeof(char) * DEFAULT_MESSAGE_SIZE);
+    
+    //message receiving thread
+    std::thread receiveThread(receiveMessages);
+
+
+    // Start the subscriber menu
+    showMenu();
+
+    // Clean up
+    isRunning = false;
+    receiveThread.join();
+    closesocket(clientSocket);
+    WSACleanup();
+
+    return 0;
+}

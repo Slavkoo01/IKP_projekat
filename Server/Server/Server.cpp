@@ -2,6 +2,14 @@
 #include "PublisherData.h"
 #include "ServerData.h"
 #include "PublisherHandlers.h"
+#include "SubscriberHandlers.h"
+
+void displayMenu() {
+    std::cout << "\nServer Menu:\n";
+    std::cout << "1. Display Server Data\n";
+    std::cout << "2. Exit\n";
+    std::cout << "Enter your choice: ";
+}
 
 int main() {
 
@@ -30,12 +38,29 @@ int main() {
     //The publisherRequestHandler does contains the part where we listens connection request for someone to became a publisher
 
     //TODO moramo da dodamo ovde i function koji handluje sa zahtevima da neko zeli da postane subscriber (subscriberRequestHandler)
-    initializeServerDataStruct(serverDataStruct,publisherRequestHandler);
+    initializeServerDataStruct(serverDataStruct, publisherRequestHandler, subscriberRequestHandler);
+    
+    bool isRunning = true;
 
-    std::cout << "Type something to close the app" << std::endl;
-    char c;
-    std::cin >> c;
+    while (isRunning) {
+        displayMenu();
 
+        int choice;
+        std::cin >> choice;
+
+        switch (choice) {
+        case 1:
+            displayServerData(*serverDataStruct); 
+            break;
+        case 2:
+            std::cout << "Exiting application..." << std::endl;
+            isRunning = false; 
+            break;
+        default:
+            std::cout << "Invalid choice. Please try again.\n";
+            break;
+        }
+    }
 
     cleanuUpServerDataStruct(serverDataStruct);
     free(serverDataStruct);

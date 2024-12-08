@@ -3,7 +3,7 @@
 //not to add to the Header file,bcs that function used only isnide that method so we should keep it "private"
 bool compareSubscribers(void* sub1, void* sub2) {
 
-    if  (((SubDataStruct*)sub1)->subscriberIdentificator == *((unsigned short*)sub2)) {
+    if  (((SubDataStruct*)sub1)->subIdentificator == *((unsigned short*)sub2)) {
         return true;
     }
     else {
@@ -32,17 +32,7 @@ void initializePubDataStruct(PubDataStruct* pubData, unsigned short publisherId,
 }
 
 //Deletes all the allocated stuff
-void cleanupPubDataStruct(PubDataStruct* pubData) {
-    pubData->socket = NULL;
-    ListNode* currentNode = pubData->subscribersList.head;
 
-    while (currentNode) {
-        removePublisherId(((SubDataStruct*)(currentNode)), (pubData->publisherIdentificator));
-        currentNode = currentNode->next;
-    }
-    clear_list(&(pubData->subscribersList));
-    DeleteCriticalSection(&pubData->criticalSection);
-}
 
 // Add a subscriber (if there is space)
 bool addSubscriber(PubDataStruct* pubData, unsigned short subscriberId, SubDataStruct* subData) {  
@@ -70,16 +60,7 @@ bool addSubscriber(PubDataStruct* pubData, unsigned short subscriberId, SubDataS
 }
 
 // Remove a subscriber (decrement count and clear the subscriber data)
-void removeSubscriber(PubDataStruct* pubData, unsigned short subscriberId) {
-    
-    EnterCriticalSection(&pubData->criticalSection);
 
-    //ovo jeste metod koji obrisuje pokazivac na subscriberDatasrtuct u publisherDataStruct
-
-
-    remove_data(&(pubData->subscribersList), (void*)subscriberId, compareSubscribers);
-    LeaveCriticalSection(&pubData->criticalSection);
-}
 
 //sending our message to the subscribers
 void addMessageToSubscriberQueue(PubDataStruct* pubData, const char* message) {
@@ -103,4 +84,44 @@ unsigned short getCurrentSubscribers(PubDataStruct* pubData) {
     LeaveCriticalSection(&pubData->criticalSection);
     return count;
 }
+
+#include "PublisherData.h"  
+
+//not to add to the Header file,bcs that function used only isnide that method so we should keep it "private"
+
+
+// Initialize the PubDataStruct
+
+//Deletes all the allocated stuff
+void cleanupPubDataStruct(PubDataStruct* pubData) {
+    pubData->socket = NULL;
+    ListNode* currentNode = pubData->subscribersList.head;
+
+    while (currentNode) {
+        removePublisherId(((SubDataStruct*)(currentNode)), (pubData->publisherIdentificator));
+        currentNode = currentNode->next;
+    }
+    clear_list(&(pubData->subscribersList));
+    DeleteCriticalSection(&pubData->criticalSection);
+}
+
+// Add a subscriber (if there is space)
+
+
+// Remove a subscriber (decrement count and clear the subscriber data)
+void removeSubscriber(PubDataStruct* pubData, unsigned short subscriberId) {
+    
+    EnterCriticalSection(&pubData->criticalSection);
+
+    //ovo jeste metod koji obrisuje pokazivac na subscriberDatasrtuct u publisherDataStruct
+
+
+    remove_data(&(pubData->subscribersList), (void*)subscriberId, compareSubscribers);
+    LeaveCriticalSection(&pubData->criticalSection);
+}
+
+//sending our message to the subscribers
+
+
+// Get the current number of subscribers
 

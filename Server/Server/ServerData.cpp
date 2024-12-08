@@ -22,7 +22,7 @@ bool comparePublisherID(void* pub1, void* pub2) {
 
 
 //adding param:, DWORD(WINAPI* subReqHandler)(LPVOID))
-void initializeServerDataStruct(ServerDataStruct* serverData, DWORD(WINAPI* pubReqHandler)(LPVOID)){
+void initializeServerDataStruct(ServerDataStruct* serverData, DWORD(WINAPI* pubReqHandler)(LPVOID), DWORD(WINAPI* subReqHandler)(LPVOID)){
 
 
     //Inicializujemo Dictionary, gde PubData/SubData mozemo da sacuvamo
@@ -47,11 +47,10 @@ void initializeServerDataStruct(ServerDataStruct* serverData, DWORD(WINAPI* pubR
 
 
     //pogledaj PublisherHandlers.h PublisherRequestHandler je taj param stigne do ovoga
-    serverData->publisherHandlerThread= CreateThread(NULL, 0, pubReqHandler, (void*)serverData, 0, NULL);
+    serverData->publisherHandlerThread = CreateThread(NULL, 0, pubReqHandler, (void*)serverData, 0, NULL);
+    serverData->subscriberHandlerThread = CreateThread(NULL, 0, subReqHandler, (void*)serverData, 0, NULL);
 
 
-    //TODO za subscriber
-    //serverData->subscriberHandlerThread= CreateThread(NULL, 0, subReqHandler, (void*)serverData, 0, NULL);
 }
 
 void cleanuUpServerDataStruct(ServerDataStruct* serverData) {
@@ -112,12 +111,12 @@ bool addPublisher(ServerDataStruct* serverData, PubDataStruct* pubDataStruct) {
 bool addSubscriber(ServerDataStruct* serverData, SubDataStruct* subDataStruct) {
     EnterCriticalSection(&serverData->criticalSection);
 
-    if (contains_value(&(serverData->SubscriberDictionary), &subDataStruct->subscriberIdentificator, compareSubsciberID)) {
+    if (contains_value(&(serverData->SubscriberDictionary), &subDataStruct->subIdentificator, compareSubsciberID)) {
         LeaveCriticalSection(&serverData->criticalSection);
         return false;
     }
-    add_entry(&(serverData->SubscriberDictionary), &subDataStruct->subscriberIdentificator, &subDataStruct);
-    push_front(&(serverData->SubscriberIdList), &(subDataStruct->subscriberIdentificator));
+    add_entry(&(serverData->SubscriberDictionary), &subDataStruct->subIdentificator, &subDataStruct);
+    push_front(&(serverData->SubscriberIdList), &(subDataStruct->subIdentificator));
     LeaveCriticalSection(&serverData->criticalSection);
     return true;  
 }
@@ -151,7 +150,52 @@ void removeSubscriber(ServerDataStruct* serverData, SubDataStruct* subData) {
     //getvalue iz pubDictionary i obrisemo pokazivac na subData u pubDataStructurima(pomocu removeSubscriber)
     //
     //pa obrisemo i iz dict+list
-    remove_entry(&(serverData->SubscriberDictionary), &subData->subscriberIdentificator, comparePublisherID);
-    remove_data(&(serverData->SubscriberIdList), &subData->subscriberIdentificator, comparePublisherID);
+    remove_entry(&(serverData->SubscriberDictionary), &subData->subIdentificator, comparePublisherID);
+    remove_data(&(serverData->SubscriberIdList), &subData->subIdentificator, comparePublisherID);
     LeaveCriticalSection(&serverData->criticalSection);
 }
+#include <iostream>
+#include <windows.h>
+#include "ServerData.h"
+
+// Print function for unsigned short
+void print_unsigned_short(void* data) {
+    unsigned short* value = (unsigned short*)data;
+    std::cout << *value << " ";
+}
+
+// Print function for dictionary entries
+void print_dictionary_entry(void* key, void* value) {
+    unsigned short* keyVal = (unsigned short*)key;
+    PubDataStruct** pubData = (PubDataStruct**)value; // Adjust for SubDataStruct as needed
+    std::cout << "Key: " << *keyVal << ", Publisher ID: " << (*pubData)->publisherIdentificator << std::endl;
+}
+
+// Display function for ServerDataStruct
+void displayServerData(const ServerDataStruct& serverData) {
+    std::cout << "\nDisplaying Server Data:" << std::endl;
+
+    // Display Publisher IDs
+    std::cout << "Publisher IDs: ";
+    display_list(&(serverData.PublisherIdList), print_unsigned_short);
+
+    // Display Subscriber IDs
+    std::cout << "Subscriber IDs: ";
+    display_list(&(serverData.SubscriberIdList), print_unsigned_short);
+
+    // Display Publishers Dictionary
+    std::cout << "\nPublishers Dictionary:" << std::endl;
+    display_dictionary(&(serverData.PublishersDictionary), print_dictionary_entry);
+
+    // Display Subscribers Dictionary
+    std::cout << "\nSubscribers Dictionary:" << std::endl;
+    display_dictionary(&(serverData.SubscriberDictionary), print_dictionary_entry);
+
+    // Display other elements of ServerDataStruct
+    std::cout << "\nSockets and Threads Information:" << std::endl;
+    std::cout << "Publisher Listener SOCKET: " << serverData.publiserListener << std::endl;
+    std::cout << "Subscriber Listener SOCKET: " << serverData.subscriberListener << std::endl;
+    std::cout << "Publisher Handler Thread HANDLE: " << serverData.publisherHandlerThread << std::endl;
+    std::cout << "Subscriber Handler Thread HANDLE: " << serverData.subscriberHandlerThread << std::endl;
+}
+
