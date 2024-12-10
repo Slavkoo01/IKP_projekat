@@ -1,5 +1,5 @@
 #include "SubscriberHandlers.h"
-
+#include <stdio.h>
 
 std::atomic<bool> running(true);  // To control the termination of the subscriber loop
 
@@ -30,7 +30,10 @@ void getPublishers(TaskSubData* taskData) {
                 std::cout << "Sockdet ID: " << subData->socket << std::endl;
             }
         }
-
+        void print_unsigned_shorta(void* data) {
+    unsigned short* value = (unsigned short*)data;
+    std::cout << *value << " ";
+}
 void subscribeToPublisher(TaskSubData* taskData, SubDataStruct* subData, unsigned short publisherId) {
     if (!taskData || !subData) {
         std::cerr << "Invalid TaskData or SubDataStruct pointer provided." << std::endl;
@@ -51,15 +54,13 @@ void subscribeToPublisher(TaskSubData* taskData, SubDataStruct* subData, unsigne
         return;
     }
     else {
-        std::cout << "subData address pushed: " << subData << std::endl;
+       
         push_front_by_pointer(&publisherToSub->subscribersList, subData);
 
-        std::cout << "befor add " << std::endl;
-        display_list(&subData->subscribedPublishers, printsubList);
+       
        
         push_front(&subData->subscribedPublishers, &publisherId);
-        std::cout << "after add" << std::endl;
-        display_list(&subData->subscribedPublishers, printsubList);
+        
 
         std::string success_message = "Subscribed successfully to publisher with Id: " + std::to_string(publisherId);
         sendMessage(taskData->socket, success_message.c_str(), success_message.size());
@@ -68,13 +69,14 @@ void subscribeToPublisher(TaskSubData* taskData, SubDataStruct* subData, unsigne
 
 
         bool compareSubDataStructbyId(void* sub1, void* sub2) {
-            SubDataStruct* s1 = (SubDataStruct*)sub1;
+            SubDataStruct** s1 = (SubDataStruct**)sub1;
             SubDataStruct* s2 = (SubDataStruct*)sub2;
 
-            if (s1->subIdentificator != s2->subIdentificator) return false;
+            if ((*s1)->subIdentificator != s2->subIdentificator) return false;
             return true;
             
         }
+
         //UNSUBSCRIBE -----------------------------------------------------
         void unsubscribeFromPublisher(TaskSubData* taskData, SubDataStruct* subData, unsigned short publisherId) {
             if (!taskData || !subData) {
@@ -107,7 +109,7 @@ void subscribeToPublisher(TaskSubData* taskData, SubDataStruct* subData, unsigne
 
 
               //  std::cout << "a1as 4" << std::endl;
-                remove_data(&publisherToSub->subscribersList, subData, compareSubDataStructbyId);
+                //remove_data(&publisherToSub->subscribersList, subData, compareSubDataStructbyId);
                 if (is_empty(&publisherToSub->subscribersList)) {
                     std::cout << "list is empty 2"<<std::endl;
                 }
@@ -118,7 +120,12 @@ void subscribeToPublisher(TaskSubData* taskData, SubDataStruct* subData, unsigne
                // std::cout << "a1as 5" << std::endl;
                // std::cout << "beforremoving " << std::endl;
                // display_list(&subData->subscribedPublishers, printsubList);
+                unsigned short a = *(&publisherId);
                 remove_data(&subData->subscribedPublishers, &publisherId, comparePublisherID);
+                display_list(&subData->subscribedPublishers, print_unsigned_shorta);
+                //printf("kek1: %u", a);
+
+                removePublisherId(subData, publisherId);
                // std::cout << "after removing " << std::endl;
                 display_list(&subData->subscribedPublishers, printsubList);
                // std::cout << "a1as 6" << std::endl;
