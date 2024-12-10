@@ -1,50 +1,128 @@
 #include "SubscriberHandlers.h"
 
-#include <atomic>
 
 std::atomic<bool> running(true);  // To control the termination of the subscriber loop
 
-void handleSubscriberCommand(const char* command, SubDataStruct* subData) {
+
+#pragma region CommandsMethods
+
+void getPublishers(TaskSubData* taskData) {
+    EnterCriticalSection(&taskData->serverData->criticalSection);
+    List publisherIdList = (List)taskData->serverData->PublisherIdList;
+    ListNode* current = publisherIdList.head;
+    LeaveCriticalSection(&taskData->serverData->criticalSection);
+    
+    std::string publishersToSend;
+    int i = 1;
+    while (current) {
+        unsigned short* id = (unsigned short*)current->data;
+        publishersToSend += "Publisher " + std::to_string(i) + " id: " + std::to_string(*id) + "\n";
+        current = current->next;
+        ++i;
+    }
+    sendMessage(taskData->socket, publishersToSend.c_str(), publishersToSend.size());
+}
+
+void subscribeToPublisher(TaskSubData* taskData, SubDataStruct* subData, unsigned short publisherId) {
+    if (!taskData || !subData) {
+        std::cerr << "Invalid TaskData or SubDataStruct pointer provided." << std::endl;
+        return;
+    }
+
+    PubDataStruct* publisherToSub = nullptr;
+
+    // Ensure thread-safety with critical section
+    EnterCriticalSection(&taskData->serverData->criticalSection);
+    bool publisherExists = get_value(&taskData->serverData->PublishersDictionary, &publisherId, &publisherToSub, comparePublisherID);
+    LeaveCriticalSection(&taskData->serverData->criticalSection);
+
+    if (!publisherExists) {
+        std::cerr << "Publisher with ID " << publisherId << " does not exist." << std::endl;
+        std::string error_message = "Could not subscribe to publisher with Id: " + std::to_string(publisherId);
+        sendMessage(taskData->socket, error_message.c_str(), error_message.size());
+        return;
+    }
+    else {
+        std::cout << "subData address pushed: " << subData << std::endl;
+        push_front(&publisherToSub->subscribersList, subData);
+
+        push_front(&subData->subscribedPublishers, &publisherId);
+        std::string success_message = "Subscribed successfully to publisher with Id: " + std::to_string(publisherId);
+        sendMessage(taskData->socket, success_message.c_str(), success_message.size());
+    }
+}
+
+
+
+        bool compareSubDataStructbyId(void* sub1, void* sub2) {
+            SubDataStruct* s1 = (SubDataStruct*)sub1;
+            SubDataStruct* s2 = (SubDataStruct*)sub2;
+
+            if (s1->subIdentificator != s2->subIdentificator) return false;
+            return true;
+        }
+        void unsubscribeFromPublisher(TaskSubData* taskData, SubDataStruct* subData, unsigned short publisherId) {
+            if (!taskData || !subData) {
+                std::cerr << "Invalid TaskData or SubDataStruct pointer provided." << std::endl;
+                return;
+            }
+
+            PubDataStruct* publisherToSub = nullptr;
+
+            // Ensure thread-safety with critical section
+            EnterCriticalSection(&taskData->serverData->criticalSection);
+            bool publisherExists = get_value(&taskData->serverData->PublishersDictionary, &publisherId, &publisherToSub, comparePublisherID);
+            LeaveCriticalSection(&taskData->serverData->criticalSection);
+
+            if (!publisherExists) {
+                std::cerr << "Publisher with ID " << publisherId << " does not exist." << std::endl;
+                std::string error_message = "Could not unsubscribe from publisher with Id: " + std::to_string(publisherId);
+                sendMessage(taskData->socket, error_message.c_str(), error_message.size());
+                return;
+            }
+            else {
+                remove_data(&publisherToSub->subscribersList, &subData, compareSubDataStructbyId);
+                remove_data(&subData->subscribedPublishers, &publisherId, comparePublisherID);
+                std::string success_message = "Unsubscribed successfully from publisher with Id: " + std::to_string(publisherId);
+                sendMessage(taskData->socket, success_message.c_str(), success_message.size());
+            }
+        }
+#pragma endregion
+
+
+
+void handleSubscriberCommand(const char* command, TaskSubData* taskData, SubDataStruct* subData) {
     std::string response;
 
     if (strncmp(command, "GETPUBLISHERS", 13) == 0) {
-        // Assume `getPublishersList()` generates a list of publishers as a string
-        response = getPublishersList();
+        getPublishers(taskData);
     }
     else if (strncmp(command, "SUBSCRIBE", 9) == 0) {
-        unsigned short publisherId = atoi(command + 10); // Parse the publisher ID
-        if (subscribeToPublisher(subData, publisherId)) {
-            response = "Subscribed successfully to Publisher " + std::to_string(publisherId);
-        }
-        else {
-            response = "Failed to subscribe to Publisher " + std::to_string(publisherId);
-        }
+        unsigned short publisherId = atoi(command + 10); 
+        subscribeToPublisher(taskData, subData, publisherId);
     }
     else if (strncmp(command, "UNSUBSCRIBE", 11) == 0) {
-        unsigned short publisherId = atoi(command + 12); // Parse the publisher ID
-        if (unsubscribeFromPublisher(subData, publisherId)) {
-            response = "Unsubscribed successfully from Publisher " + std::to_string(publisherId);
-        }
-        else {
-            response = "Failed to unsubscribe from Publisher " + std::to_string(publisherId);
-        }
+       
+        unsigned short publisherId = atoi(command + 12); 
+            unsubscribeFromPublisher(taskData, subData, publisherId);
     }
     else {
-        response = "Unknown command.";
+        std::string error_message = "Unknown command";
+        sendMessage(subData->socket, error_message.c_str(), error_message.length());
     }
 
-    // Send the response to the subscriber
-    sendMessage(subData->socket, response.c_str(), response.length());
 }
 
 // Subscriber Handler function that runs in a separate thread
 void subscriberHandler(void* arg) {
-    
+
     char* messageToReceive;
-    int timeoutMs = SOCKET_TIMEOUT;
     unsigned short subIdentificator;
     TaskSubData taskData = *((TaskSubData*)arg);
     SubDataStruct* subData;
+    
+#pragma region setup
+
 
     messageToReceive = (char*)malloc(sizeof(char) * DEFAULT_MESSAGE_SIZE);
     if (messageToReceive == NULL) {
@@ -55,13 +133,6 @@ void subscriberHandler(void* arg) {
     }
 
     memset(messageToReceive, 0, sizeof(char) * DEFAULT_MESSAGE_SIZE);
-
-    if (setsockopt(taskData.socket, SOL_SOCKET, SO_RCVTIMEO, (const char*)&timeoutMs, sizeof(timeoutMs)) == SOCKET_ERROR) {
-        std::cout << "Can't set up the new incoming Subscriber connection socket to have a timeout" << std::endl;
-        closesocket(taskData.socket);
-        free(arg);
-        return;
-    }
 
     int bytesReceived = recv(taskData.socket, messageToReceive, DEFAULT_MESSAGE_SIZE - 1, 0);
 
@@ -91,10 +162,25 @@ void subscriberHandler(void* arg) {
         free(arg);
         return;
     }
+    memset(messageToReceive, 0, sizeof(char) * DEFAULT_MESSAGE_SIZE);
+#pragma endregion
+ 
+#pragma region IDRecieveRegion
+    // Receive the binary data
+    bytesReceived = recv(taskData.socket, messageToReceive, sizeof(unsigned short), 0);
 
-    
-    bytesReceived = recv(taskData.socket, messageToReceive, DEFAULT_MESSAGE_SIZE - 1, 0);
-    subIdentificator = *(char*)messageToReceive;
+    if (bytesReceived > 0) {
+        messageToReceive[bytesReceived] = '\0'; // Null-terminate the string
+        std::string receivedString(messageToReceive);
+
+        // Convert the string back to an unsigned short
+        subIdentificator = stoi(receivedString);
+        std::cout << "Joined subscriber with Id: " << subIdentificator << std::endl;
+    }
+    else {
+        std::cerr << "Error: Failed to receive data or connection closed." << std::endl;
+    }
+#pragma endregion 
     
     subData = (SubDataStruct*)malloc(sizeof(SubDataStruct));
     if (subData == NULL) {
@@ -103,27 +189,42 @@ void subscriberHandler(void* arg) {
         free(arg);
         return;
     }
+    
 
     initializeSubDataStruct(subData, subIdentificator, taskData.socket);
-
+    
     // Add the subscriber to the server's dictionary
     if (!addSubscriber(taskData.serverData, subData)) {
         std::cout << "Failed to add Subscriber to the server" << std::endl;
+        std::string error_str = "Subscriber with this id already exists";
+        sendMessage(taskData.socket, error_str.c_str(), error_str.size());
         cleanupSubDataStruct(subData);
         closesocket(taskData.socket);
         free(arg);
         return;
     }
-    std::cout <<" Joined subscriber with Id:" + subIdentificator << std::endl;
-    
+        //const char* command = getMessage(subData);
+    if (!enableNoneBlockingMode(taskData.socket)) {
+        std::cout << "Non-blocking mode setup failed for client socket." << std::endl;
+        return;
+    }
+
     // Main loop to receive and handle messages
     while (true) {
-        const char* command = getMessage(subData);
-        if (command) {
-            handleSubscriberCommand(command, subData);
+        //recieves command from subscriber (string with command and value)
+        memset(messageToReceive, 0, sizeof(char) * DEFAULT_MESSAGE_SIZE);
+        bytesReceived = recv(taskData.socket, messageToReceive, DEFAULT_MESSAGE_SIZE - 1, 0);
+        if (bytesReceived > 0) {
+            std::cout << messageToReceive << std::endl;
+            handleSubscriberCommand(messageToReceive, &taskData, subData);
+        }
+
+        /*
+        if (messageToReceive) {
             dequeueMessage(subData);
         }
-        Sleep(100);
+        */
+        Sleep(1000);
     }
 
     cleanupSubDataStruct(subData);
@@ -133,12 +234,11 @@ void subscriberHandler(void* arg) {
 }
 
 DWORD WINAPI subscriberRequestHandler(LPVOID lpParam) {
-    
     TaskSubData* taskData;
     sockaddr_in clientAddr;
     int clientAddrSize = sizeof(clientAddr);
     ServerDataStruct* serverData = (ServerDataStruct*)lpParam;
-
+    
     // Set up listener socket for incoming Subscriber connections
     serverData->subscriberListener = setupListenerSocket(DEFAULT_SUBSCRIBER_PORT);
     if (serverData->subscriberListener == INVALID_SOCKET) {
@@ -162,6 +262,19 @@ DWORD WINAPI subscriberRequestHandler(LPVOID lpParam) {
                 continue;
             }
         }
+        
+        
+        
+        if (get_running_threads(&(serverData->SubHandlerThreadPool)) == MAX_SUBSCRIBER_NUM) {
+            //saljemo odgovarajuci errorCode
+            unsigned short err_server_full = ERR_SERVER_FULL;
+            err_server_full = htons(err_server_full);
+            std::cout << "No more space for subscribers in the server" << std::endl;
+            sendMessage(clientSocket, (const char*)&err_server_full, sizeof(unsigned short));
+            closesocket(clientSocket);
+            continue;
+        }
+
         taskData = (TaskSubData*)malloc(sizeof(TaskSubData));
         if (taskData == NULL) {
             std::cout << "Failed to allocate memory for taskData" << std::endl;

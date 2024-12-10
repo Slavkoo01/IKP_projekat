@@ -22,6 +22,7 @@ void push_front(List* list, void* data) {
 
     list->head = new_node;
     list->size++;
+    std::cout << "push_front storing: " << data << std::endl;
 }
 
 void push_back(List* list, void* data) {

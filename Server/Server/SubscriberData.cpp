@@ -1,4 +1,5 @@
 #include "SubscriberData.h"
+#include <iostream>
 
 //not to add to the Header file,bcs that function used only isnide that method so we should keep it "private"
 bool comparePublishers(void* sub1, void* sub2) {
@@ -31,8 +32,10 @@ void cleanupSubDataStruct(SubDataStruct* subData) {
 
 // Push a message into the queue
 void pushMessage(SubDataStruct* subData, const char* message) {
+    std::cout << "kekUnutra" << std::endl;
     EnterCriticalSection(&subData->criticalSection);
     //dodavanje message-a u queue
+    std::cout << "AAAAAAAAAa" << std::endl;
     enqueue(&(subData->messageQueue), (void*)message);
     LeaveCriticalSection(&subData->criticalSection);
     //realesujemo semaphore, pa ako do sada je sleep-ovao subscriberHandlerThread, onda ovako 

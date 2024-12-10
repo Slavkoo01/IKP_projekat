@@ -1,4 +1,8 @@
 #include "ServerData.h"
+#include "List.h"
+#include <atomic>
+#include <string>
+#include <iostream>
 
 #define MAX_SUBSCRIBER_NUM 20
 

@@ -132,9 +132,16 @@ bool setup() {
 
     initMessage();
 
-    std::cout << "Enter Subscribers Id" << std::endl;
+    unsigned short subscriberId;
+    std::cout << "Enter Subscriber's Id: " << std::endl;
     std::cin >> subscriberId;
-    sendMessage(clientSocket, (const char*)&subscriberId, sizeof(unsigned short));
+    std::cin.ignore();
+
+    // Convert the number to a string
+    std::string subscriberIdString = std::to_string(subscriberId);
+
+    // Send the string data
+    sendMessage(clientSocket, subscriberIdString.c_str(), subscriberIdString.size());
     return false;
 }
 

@@ -1,4 +1,6 @@
 #include "PublisherData.h"  
+#include <iostream>
+#include <iostream>
 
 //not to add to the Header file,bcs that function used only isnide that method so we should keep it "private"
 bool compareSubscribers(void* sub1, void* sub2) {
@@ -64,16 +66,26 @@ bool addSubscriber(PubDataStruct* pubData, unsigned short subscriberId, SubDataS
 
 //sending our message to the subscribers
 void addMessageToSubscriberQueue(PubDataStruct* pubData, const char* message) {
+
+    std::cout << "kek1" << std::endl;
+    std::cout << pubData->publisherIdentificator << std::endl;
     EnterCriticalSection(&pubData->criticalSection);
     ListNode* currentNode = pubData->subscribersList.head;
-
+    SubDataStruct* temp;
     //iteriramo preko svakog subscribera koji imamo u publisherDataStruct, jer kad oni connectuje na server onda dodaju svoj pointer ovde u pubDataStruct
     while (currentNode) {
+        temp = (SubDataStruct*)currentNode->data;
+        std::cout << "subData ID: " << std::endl;
+       // std::cout << temp->subIdentificator << std::endl;
+        std::cout << "kek2" << std::endl;
+        std::cout << "Address: " << std::endl;
+        std::cout << temp << std::endl;
+
+        //enqueue(&(temp->messageQueue), &message);
         //i za svakog subscribera u queue dodamo message koji smo dobili u pbulisherHandler-u
-        pushMessage((SubDataStruct*)(currentNode->data), message);                          //Adding the message
+        //pushMessage((SubDataStruct*)(currentNode->data), message);                          //Adding the message
         currentNode = currentNode->next;
     }
-
     LeaveCriticalSection(&pubData->criticalSection);
 }
 
