@@ -116,6 +116,7 @@ bool addSubscriber(ServerDataStruct* serverData, SubDataStruct* subDataStruct) {
         return false;
     }
     add_entry(&(serverData->SubscriberDictionary), &subDataStruct->subIdentificator, &subDataStruct);
+
     push_front(&(serverData->SubscriberIdList), &(subDataStruct->subIdentificator));
     LeaveCriticalSection(&serverData->criticalSection);
     return true;  
@@ -170,6 +171,11 @@ void print_dictionary_entry(void* key, void* value) {
     PubDataStruct** pubData = (PubDataStruct**)value; // Adjust for SubDataStruct as needed
     std::cout << "Key: " << *keyVal << ", Publisher ID: " << (*pubData)->publisherIdentificator << std::endl;
 }
+void print_sub_dictionary_entry(void* key, void* value) {
+    unsigned short* keyVal = (unsigned short*)key;
+    SubDataStruct** pubData = (SubDataStruct**)value; // Adjust for SubDataStruct as needed
+    std::cout << "Key: " << *keyVal << ", Subscriber ID: " << (*pubData)->subIdentificator << std::endl;
+}
 
 // Display function for ServerDataStruct
 void displayServerData(const ServerDataStruct& serverData) {
@@ -189,7 +195,7 @@ void displayServerData(const ServerDataStruct& serverData) {
 
     // Display Subscribers Dictionary
     std::cout << "\nSubscribers Dictionary:" << std::endl;
-    display_dictionary(&(serverData.SubscriberDictionary), print_dictionary_entry);
+    display_dictionary(&(serverData.SubscriberDictionary), print_sub_dictionary_entry);
 
     // Display other elements of ServerDataStruct
     std::cout << "\nSockets and Threads Information:" << std::endl;

@@ -35,6 +35,18 @@ void add_entry(Dictionary* dict, void* key, void* value) {
     dict->size++;
 }
 
+void add_entry_by_pointer(Dictionary* dict, void* key, void* value) {
+    DictNode* new_node = (DictNode*)malloc(sizeof(DictNode));
+    new_node->key = key;
+    new_node->value = value;
+    //memcpy(new_node->key, key, dict->key_size);
+    //memcpy(new_node->value, value, dict->value_size);
+
+    new_node->next = dict->head;
+    dict->head = new_node;
+    dict->size++;
+}
+
 bool get_value(const Dictionary* dict, void* key, void* value, bool (*cmp_func)(void*, void*)) {
     DictNode* current = dict->head;
     while (current) {
