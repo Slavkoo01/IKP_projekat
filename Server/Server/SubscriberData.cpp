@@ -32,10 +32,10 @@ void cleanupSubDataStruct(SubDataStruct* subData) {
 
 // Push a message into the queue
 void pushMessage(SubDataStruct* subData, const char* message) {
-    std::cout << "kekUnutra" << std::endl;
+    
     EnterCriticalSection(&subData->criticalSection);
     //dodavanje message-a u queue
-    std::cout << "AAAAAAAAAa" << std::endl;
+    
     enqueue(&(subData->messageQueue), (void*)message);
     LeaveCriticalSection(&subData->criticalSection);
     //realesujemo semaphore, pa ako do sada je sleep-ovao subscriberHandlerThread, onda ovako 
@@ -65,6 +65,7 @@ void dequeueMessage(SubDataStruct* subData) {
         LeaveCriticalSection(&subData->criticalSection);
         return;
     }
+    sendMessage(subData->socket, (const char*)peek(&subData->messageQueue), subData->messageQueue.data_size);
     dequeue(&(subData->messageQueue));
     LeaveCriticalSection(&subData->criticalSection);
 }

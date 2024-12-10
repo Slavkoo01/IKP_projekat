@@ -22,7 +22,21 @@ void push_front(List* list, void* data) {
 
     list->head = new_node;
     list->size++;
-    std::cout << "push_front storing: " << data << std::endl;
+    std::cout << "push_front storing: " << new_node->data << std::endl;
+}
+
+void push_front_by_pointer(List* list, void* data) {
+    ListNode* new_node = (ListNode*)malloc(sizeof(ListNode));
+    new_node->data = data;
+    new_node->next = list->head;
+    new_node->prev = NULL;
+
+    if (list->head) list->head->prev = new_node;
+    else list->tail = new_node;
+
+    list->head = new_node;
+    list->size++;
+    std::cout << "push_front storing: " << new_node->data << std::endl;
 }
 
 void push_back(List* list, void* data) {
@@ -103,7 +117,7 @@ void remove_data(List* list, void* data, bool (*compare_func)(void*, void*)) {
 
     while (current) {
 
-        if (compare_func(current->data, data)) {      
+        if (compare_func(&current->data, data)) {      
 
             if (current->prev) {                                                 
                 current->prev->next = current->next;

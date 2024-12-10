@@ -22,6 +22,14 @@ void getPublishers(TaskSubData* taskData) {
     }
     sendMessage(taskData->socket, publishersToSend.c_str(), publishersToSend.size());
 }
+        void printsubList(void* data) {
+            SubDataStruct* subData = (SubDataStruct*)data;  // Cast the void* to SubDataStruct*
+            if (subData) {
+                // Print the subIdentificator for the current subscriber
+                std::cout << "Subscriber ID: " << subData->subIdentificator << std::endl;
+                std::cout << "Sockdet ID: " << subData->socket << std::endl;
+            }
+        }
 
 void subscribeToPublisher(TaskSubData* taskData, SubDataStruct* subData, unsigned short publisherId) {
     if (!taskData || !subData) {
@@ -44,14 +52,19 @@ void subscribeToPublisher(TaskSubData* taskData, SubDataStruct* subData, unsigne
     }
     else {
         std::cout << "subData address pushed: " << subData << std::endl;
-        push_front(&publisherToSub->subscribersList, subData);
+        push_front_by_pointer(&publisherToSub->subscribersList, subData);
 
+        std::cout << "befor add " << std::endl;
+        display_list(&subData->subscribedPublishers, printsubList);
+       
         push_front(&subData->subscribedPublishers, &publisherId);
+        std::cout << "after add" << std::endl;
+        display_list(&subData->subscribedPublishers, printsubList);
+
         std::string success_message = "Subscribed successfully to publisher with Id: " + std::to_string(publisherId);
         sendMessage(taskData->socket, success_message.c_str(), success_message.size());
     }
 }
-
 
 
         bool compareSubDataStructbyId(void* sub1, void* sub2) {
@@ -60,31 +73,58 @@ void subscribeToPublisher(TaskSubData* taskData, SubDataStruct* subData, unsigne
 
             if (s1->subIdentificator != s2->subIdentificator) return false;
             return true;
+            
         }
+        //UNSUBSCRIBE -----------------------------------------------------
         void unsubscribeFromPublisher(TaskSubData* taskData, SubDataStruct* subData, unsigned short publisherId) {
             if (!taskData || !subData) {
                 std::cerr << "Invalid TaskData or SubDataStruct pointer provided." << std::endl;
                 return;
             }
-
+           // std::cout << "a1as 1" << std::endl;
             PubDataStruct* publisherToSub = nullptr;
 
             // Ensure thread-safety with critical section
             EnterCriticalSection(&taskData->serverData->criticalSection);
             bool publisherExists = get_value(&taskData->serverData->PublishersDictionary, &publisherId, &publisherToSub, comparePublisherID);
             LeaveCriticalSection(&taskData->serverData->criticalSection);
-
+           // std::cout << "a1as 2" << std::endl;
             if (!publisherExists) {
                 std::cerr << "Publisher with ID " << publisherId << " does not exist." << std::endl;
                 std::string error_message = "Could not unsubscribe from publisher with Id: " + std::to_string(publisherId);
                 sendMessage(taskData->socket, error_message.c_str(), error_message.size());
+                //std::cout << "a1as 3" << std::endl;
                 return;
             }
             else {
-                remove_data(&publisherToSub->subscribersList, &subData, compareSubDataStructbyId);
+                if (is_empty(&publisherToSub->subscribersList)) {
+                    std::cout << "list is empty 1" << std::endl;
+                }
+                else {
+                    std::cout << "not list is empty 1" << std::endl;
+
+                }
+
+
+              //  std::cout << "a1as 4" << std::endl;
+                remove_data(&publisherToSub->subscribersList, subData, compareSubDataStructbyId);
+                if (is_empty(&publisherToSub->subscribersList)) {
+                    std::cout << "list is empty 2"<<std::endl;
+                }
+                else {
+                    std::cout << "not list is not empty 2"<<std::endl;
+
+                }
+               // std::cout << "a1as 5" << std::endl;
+               // std::cout << "beforremoving " << std::endl;
+               // display_list(&subData->subscribedPublishers, printsubList);
                 remove_data(&subData->subscribedPublishers, &publisherId, comparePublisherID);
+               // std::cout << "after removing " << std::endl;
+                display_list(&subData->subscribedPublishers, printsubList);
+               // std::cout << "a1as 6" << std::endl;
                 std::string success_message = "Unsubscribed successfully from publisher with Id: " + std::to_string(publisherId);
                 sendMessage(taskData->socket, success_message.c_str(), success_message.size());
+               // std::cout << "a1as 7" << std::endl;
             }
         }
 #pragma endregion
@@ -218,12 +258,11 @@ void subscriberHandler(void* arg) {
             std::cout << messageToReceive << std::endl;
             handleSubscriberCommand(messageToReceive, &taskData, subData);
         }
+        else {
 
-        /*
-        if (messageToReceive) {
             dequeueMessage(subData);
         }
-        */
+       
         Sleep(1000);
     }
 

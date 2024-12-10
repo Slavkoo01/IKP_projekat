@@ -36,6 +36,7 @@ void initializePubDataStruct(PubDataStruct* pubData, unsigned short publisherId,
 //Deletes all the allocated stuff
 
 
+
 // Add a subscriber (if there is space)
 bool addSubscriber(PubDataStruct* pubData, unsigned short subscriberId, SubDataStruct* subData) {  
 
@@ -62,13 +63,20 @@ bool addSubscriber(PubDataStruct* pubData, unsigned short subscriberId, SubDataS
 }
 
 // Remove a subscriber (decrement count and clear the subscriber data)
-
-
+/*
+void printsubList(void* data) {
+    SubDataStruct* subData = (SubDataStruct*)data;  // Cast the void* to SubDataStruct*
+    if (subData) {
+        // Print the subIdentificator for the current subscriber
+        std::cout << "Subscriber ID: " << subData->subIdentificator << std::endl;
+    }
+}
+*/
 //sending our message to the subscribers
 void addMessageToSubscriberQueue(PubDataStruct* pubData, const char* message) {
 
-    std::cout << "kek1" << std::endl;
-    std::cout << pubData->publisherIdentificator << std::endl;
+    
+    //display_list(&pubData->subscribersList, printsubList);
     EnterCriticalSection(&pubData->criticalSection);
     ListNode* currentNode = pubData->subscribersList.head;
     SubDataStruct* temp;
@@ -83,7 +91,7 @@ void addMessageToSubscriberQueue(PubDataStruct* pubData, const char* message) {
 
         //enqueue(&(temp->messageQueue), &message);
         //i za svakog subscribera u queue dodamo message koji smo dobili u pbulisherHandler-u
-        //pushMessage((SubDataStruct*)(currentNode->data), message);                          //Adding the message
+        pushMessage((SubDataStruct*)(currentNode->data), message);                          //Adding the message
         currentNode = currentNode->next;
     }
     LeaveCriticalSection(&pubData->criticalSection);
