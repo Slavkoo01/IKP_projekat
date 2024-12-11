@@ -36,7 +36,12 @@ void dequeue(Queue* queue) {
 }
 
 void* peek(const Queue* queue) {
+    if(queue != NULL){
     return queue->front ? queue->front->data : NULL;
+    }
+    else {
+        return;
+    }
 }
 
 bool is_empty(const Queue* queue) {
