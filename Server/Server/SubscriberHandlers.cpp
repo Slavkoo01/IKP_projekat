@@ -4,9 +4,80 @@
 
 std::atomic<bool> running(true);  // To control the termination of the subscriber loop
 
+#pragma region helping functions
 
-#pragma region CommandsMethods
+bool compareSubDataStructbyId(void* sub1, void* sub2) {
+    SubDataStruct* s1 = (SubDataStruct*)sub1;
+    SubDataStruct* s2 = (SubDataStruct*)sub2;
 
+    return s1->subIdentificator == s2->subIdentificator;
+}
+
+
+void remove_data_subDataStruct(List* list, unsigned short* publisherId) {
+    if (is_empty(list)) return;
+
+    ListNode* current = list->head;
+
+    while (current) {
+        SubDataStruct* temp = (SubDataStruct*)current->data;
+        if (!temp) {
+            printf("Error: Null data in node.\n");
+            current = current->next;
+            continue;
+        }
+
+
+
+        if (comparePublisherID(&temp->subIdentificator, publisherId)) {
+
+
+            if (current->prev) {
+                current->prev->next = current->next;
+            }
+            else {
+                list->head = current->next;
+            }
+
+            if (current->next) {
+                current->next->prev = current->prev;
+            }
+            else {
+                list->tail = current->prev;
+            }
+
+
+
+            list->size--;
+            return;
+        }
+        current = current->next;
+    }
+}
+
+void push_front_by_pointer_custom(List* list, SubDataStruct* data) {
+    ListNode* new_node = (ListNode*)malloc(sizeof(ListNode));
+    if (!new_node) {
+        perror("Failed to allocate memory for new node");
+        return;
+    }
+
+    new_node->data = data;
+    new_node->next = list->head;
+    new_node->prev = NULL;
+
+    if (list->head) {
+        list->head->prev = new_node;
+    }
+    else {
+        list->tail = new_node;
+    }
+
+    list->head = new_node;
+    list->size++;
+}
+
+/*
 void push_front_custom(List* list, unsigned short* publisherId) {
     ListNode* new_node = (ListNode*)malloc(sizeof(ListNode));
     if (!new_node) {
@@ -35,31 +106,13 @@ void push_front_custom(List* list, unsigned short* publisherId) {
     list->head = new_node;
     list->size++;
 }
+*/
 
-void push_front_by_pointer_custom(List* list, SubDataStruct* data) {
-    ListNode* new_node = (ListNode*)malloc(sizeof(ListNode));
-    if (!new_node) {
-        perror("Failed to allocate memory for new node");
-        return;
-    }
+#pragma endregion
 
-    new_node->data = data;
-    new_node->next = list->head;
-    new_node->prev = NULL;
+#pragma region CommandsMethods
 
-    if (list->head) {
-        list->head->prev = new_node;
-    }
-    else {
-        list->tail = new_node;
-    }
-
-    list->head = new_node;
-    list->size++;
-}
-
-
-
+//GETPUBLISHERS
 void getPublishers(TaskSubData* taskData) {
     EnterCriticalSection(&taskData->serverData->criticalSection);
     List publisherIdList = (List)taskData->serverData->PublisherIdList;
@@ -77,23 +130,7 @@ void getPublishers(TaskSubData* taskData) {
     sendMessage(taskData->socket, publishersToSend.c_str(), publishersToSend.size());
 }
 
-void printsubList(void* data) {
-    SubDataStruct* subData = (SubDataStruct*)data;  // Cast the void* to SubDataStruct*
-    if (subData) {
-        // Print the subIdentificator for the current subscriber
-        std::cout << "Subscriber ID: " << subData->subIdentificator << std::endl;
-        std::cout << "Sockdet ID: " << subData->socket << std::endl;
-    }
-}
-void print_unsigned_shorta(void* data) {
-    unsigned short* value = (unsigned short*)data;
-    std::cout << *value << " ";
-}
-
-
-
-
-
+//SUBSCRIBE
 void subscribeToPublisher(TaskSubData* taskData, SubDataStruct* subData, unsigned short publisherId) {
     if (!taskData || !subData) {
         std::cerr << "Invalid TaskData or SubDataStruct pointer provided." << std::endl;
@@ -102,7 +139,6 @@ void subscribeToPublisher(TaskSubData* taskData, SubDataStruct* subData, unsigne
 
     PubDataStruct* publisherToSub = nullptr;
 
-    // Ensure thread-safety with critical section
     EnterCriticalSection(&taskData->serverData->criticalSection);
     bool publisherExists = get_value(&taskData->serverData->PublishersDictionary, &publisherId, &publisherToSub, comparePublisherID);
     LeaveCriticalSection(&taskData->serverData->criticalSection);
@@ -117,172 +153,14 @@ void subscribeToPublisher(TaskSubData* taskData, SubDataStruct* subData, unsigne
 
         push_front_by_pointer_custom(&publisherToSub->subscribersList, subData);
 
-
-
         //push_front_custom(&subData->subscribedPublishers, &publisherId);
-
-        std::cout << "adressa subData kod Subscribe: ";
-        std::cout << &subData << std::endl;
 
         std::string success_message = "Subscribed successfully to publisher with Id: " + std::to_string(publisherId);
         sendMessage(taskData->socket, success_message.c_str(), success_message.size());
     }
 }
 
-
-/*bool compareSubDataStructbyId(void* sub1, void* sub2) {
-    SubDataStruct** s1 = (SubDataStruct**)sub1;
-    SubDataStruct* s2 = (SubDataStruct*)sub2;
-
-    if ((*s1)->subIdentificator != s2->subIdentificator) return false;
-    return true;
-
-}*/
-
-
-
-bool compareSubDataStructbyId(void* sub1, void* sub2) {
-    SubDataStruct* s1 = (SubDataStruct*)sub1;
-    SubDataStruct* s2 = (SubDataStruct*)sub2;
-
-    return s1->subIdentificator == s2->subIdentificator;
-}
-
-
-
-
-
-bool comparePublisherIDss(void* pub1, void* pub2) {
-    unsigned short val1 = *((unsigned short*)pub1);
-    unsigned short val2 = *((unsigned short*)pub2);
-    if (pub1 == NULL || pub2 == NULL) {
-        printf("Error: Null pointer in comparePublisherIDss\n");
-        return false;
-    }
-
-    // Debug print
-    printf("Comparing Publisher IDs: val1 = %u, val2 = %u\n", val1, val2);
-
-    if (val1 == val2) {
-        return true;
-    }
-    else {
-        return false;
-    }
-}
-
-
-
-/*void remove_data_subDataStruct(List* list, unsigned short* publisherId) {
-    if (is_empty(list)) return;
-
-    ListNode* current = list->head;
-
-    while (current) {
-        SubDataStruct* temp = (SubDataStruct*)current->data;
-        if (temp) {
-            std::cout << "Node ID: " << temp->subIdentificator << std::endl;
-        }
-        else {
-            std::cerr << "Corrupted node data!" << std::endl;
-        }
-        if (comparePublisherIDss(&temp->subIdentificator, publisherId)) {
-
-            if (current->prev) {
-                current->prev->next = current->next;
-            }
-            else {
-                list->head = current->next;
-            }
-
-            if (current->next) {
-                current->next->prev = current->prev;
-            }
-            else {
-                list->tail = current->prev;
-            }
-
-            free(current->data);
-            free(current);
-            list->size--;
-            return;
-        }
-        current = current->next;
-    }
-}*/
-void remove_data_subDataStruct(List* list, unsigned short* publisherId) {
-    if (is_empty(list)) return;
-
-    ListNode* current = list->head;
-
-    while (current) {
-        SubDataStruct* temp = (SubDataStruct*)current->data;
-        if (!temp) {
-            printf("Error: Null data in node.\n");
-            current = current->next;
-            continue;
-        }
-
-        printf("Checking Node: %p, Sub ID: %u\n", temp, temp->subIdentificator);
-
-        if (comparePublisherIDss(&temp->subIdentificator, publisherId)) {
-            printf("Removing Node: %p, Sub ID: %u\n", temp, temp->subIdentificator);
-
-            if (current->prev) {
-                current->prev->next = current->next;
-            }
-            else {
-                list->head = current->next;
-            }
-
-            if (current->next) {
-                current->next->prev = current->prev;
-            }
-            else {
-                list->tail = current->prev;
-            }
-
-           
-
-            list->size--;
-            return;
-        }
-        current = current->next;
-    }
-}
-
-
-void print_sub_data_struct(void* data) {
-    SubDataStruct* subData = (SubDataStruct*)data;
-    if (!subData) {
-        printf("SubDataStruct is NULL.\n");
-        return;
-    }
-
-    printf("SubDataStruct:\n");
-    printf("----------------------------\n");
-    printf("SubIdentificator: %hu\n", subData->subIdentificator);
-
-    // HANDLE - print as a pointer address
-    printf("Semaphore: %p\n", (void*)subData->semaphore);
-
-    // Critical Section
-    printf("Critical Section: %p\n", (void*)&subData->criticalSection);
-
-    // Subscribed Publishers - customize based on List implementation
-    printf("Subscribed Publishers:\n");
-
-    display_list(&subData->subscribedPublishers, print_unsigned_shorta);
-
-    // SOCKET - print as an integer
-    printf("Socket: %lld\n", (long long)subData->socket);
-
-    printf("----------------------------\n");
-}
-
-
-
-//UNSUBSCRIBE -----------------------------------------------------
+//UNSUBSCRIBE
 void unsubscribeFromPublisher(TaskSubData* taskData, SubDataStruct* subData, unsigned short publisherId) {
     if (!taskData || !subData) {
         std::cerr << "Invalid TaskData or SubDataStruct pointer provided." << std::endl;
@@ -303,24 +181,16 @@ void unsubscribeFromPublisher(TaskSubData* taskData, SubDataStruct* subData, uns
         return;
     }
     else {
+     
+        remove_data_subDataStruct(&publisherToSub->subscribersList, &subData->subIdentificator);
 
-        printf("before\n\n");
-        display_list(&publisherToSub->subscribersList, print_sub_data_struct);
-        remove_data_subDataStruct(&publisherToSub->subscribersList, &publisherId);
-
-
-        printf("after\n\n");
-        display_list(&publisherToSub->subscribersList, print_sub_data_struct);
-
-       
         std::string success_message = "Unsubscribed successfully from publisher with Id: " + std::to_string(publisherId);
         sendMessage(taskData->socket, success_message.c_str(), success_message.size());
        
     }
 }
+
 #pragma endregion
-
-
 
 void handleSubscriberCommand(const char* command, TaskSubData* taskData, SubDataStruct* subData) {
     std::string response;
@@ -400,10 +270,10 @@ void subscriberHandler(void* arg) {
     bytesReceived = recv(taskData.socket, messageToReceive, sizeof(unsigned short), 0);
 
     if (bytesReceived > 0) {
-        messageToReceive[bytesReceived] = '\0'; // Null-terminate the string
+        messageToReceive[bytesReceived] = '\0'; 
         std::string receivedString(messageToReceive);
 
-        // Convert the string back to an unsigned short
+        
         subIdentificator = stoi(receivedString);
         std::cout << "Joined subscriber with Id: " << subIdentificator << std::endl;
     }
@@ -510,7 +380,7 @@ DWORD WINAPI subscriberRequestHandler(LPVOID lpParam) {
             closesocket(clientSocket);
             continue;
         }
-        //std::cout<< clientAddr << std::endl;
+
         taskData->serverData = serverData;
         taskData->socket = clientSocket;
 

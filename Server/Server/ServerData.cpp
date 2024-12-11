@@ -9,14 +9,12 @@ bool compareSubsciberID(void* sub1, void* sub2) {
     }
 }
 
-#include <stdio.h> // Ne zaboravi ovaj include za printf
+
 
 bool comparePublisherID(void* pub1, void* pub2) {
     unsigned short val1 = *((unsigned short*)pub1);
     unsigned short val2 = *((unsigned short*)pub2);
 
-    // Debug print
-    printf("Comparing Publisher IDs: val1 = %u, val2 = %u\n", val1, val2);
 
     if (val1 == val2) {
         return true;

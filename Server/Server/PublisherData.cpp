@@ -83,11 +83,8 @@ void addMessageToSubscriberQueue(PubDataStruct* pubData, const char* message) {
     //iteriramo preko svakog subscribera koji imamo u publisherDataStruct, jer kad oni connectuje na server onda dodaju svoj pointer ovde u pubDataStruct
     while (currentNode) {
         temp = (SubDataStruct*)currentNode->data;
-        std::cout << "subData ID: " << std::endl;
-       // std::cout << temp->subIdentificator << std::endl;
-        std::cout << "kek2" << std::endl;
-        std::cout << "Address: " << std::endl;
-        std::cout << temp << std::endl;
+       
+      
 
         //enqueue(&(temp->messageQueue), &message);
         //i za svakog subscribera u queue dodamo message koji smo dobili u pbulisherHandler-u
