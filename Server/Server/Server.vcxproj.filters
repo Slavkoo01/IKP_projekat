@@ -1,0 +1,58 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="Server.cpp" />
+    <ClCompile Include="PublisherData.cpp">
+      <Filter>Publisher</Filter>
+    </ClCompile>
+    <ClCompile Include="PublisherHandlers.cpp">
+      <Filter>Publisher</Filter>
+    </ClCompile>
+    <ClCompile Include="SubscriberHandlers.cpp">
+      <Filter>Subscriber</Filter>
+    </ClCompile>
+    <ClCompile Include="SubscriberData.cpp">
+      <Filter>Subscriber</Filter>
+    </ClCompile>
+    <ClCompile Include="ServerData.cpp">
+      <Filter>ServerData</Filter>
+    </ClCompile>
+    <ClCompile Include="SubPubManagerHandlers.cpp">
+      <Filter>SubPubManager</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="PublisherData.h">
+      <Filter>Publisher</Filter>
+    </ClInclude>
+    <ClInclude Include="PublisherHandlers.h">
+      <Filter>Publisher</Filter>
+    </ClInclude>
+    <ClInclude Include="SubscriberData.h">
+      <Filter>Subscriber</Filter>
+    </ClInclude>
+    <ClInclude Include="SubscriberHandlers.h">
+      <Filter>Subscriber</Filter>
+    </ClInclude>
+    <ClInclude Include="ServerData.h">
+      <Filter>ServerData</Filter>
+    </ClInclude>
+    <ClInclude Include="SubPubManagerHandlers.h">
+      <Filter>SubPubManager</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Publisher">
+      <UniqueIdentifier>{4617cb2e-3d9e-4ec5-85d4-bd4d60cdc8b4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Subscriber">
+      <UniqueIdentifier>{7bafaec7-48ae-456c-a6ef-fc85e7509788}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ServerData">
+      <UniqueIdentifier>{11bd2d5a-f9e7-4923-813f-e2e44dd718b5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="SubPubManager">
+      <UniqueIdentifier>{c8d74c99-a4bb-4946-b917-faab57a17fa5}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

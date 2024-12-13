@@ -29,5 +29,6 @@ void display_dictionary(const Dictionary* dict, void (*print_func)(void*, void*)
 bool is_empty(const Dictionary* dict);
 size_t get_dictionary_size(const Dictionary* dict);
 void clear_dictionary(Dictionary* dict);
+void add_entry_by_pointer(Dictionary* dict, void* key, void* value);
 
 #endif // DICTIONARY_H

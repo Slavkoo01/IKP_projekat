@@ -33,5 +33,6 @@ void display_list(const List* list, void (*print_func)(void*));
 void clear_list(List* list);
 void remove_data(List* list, void* data, bool (*compare_func)(void*, void*));
 bool contains_data(List* list, void* data, bool (*compare_func)(void*, void*));
+void push_front_by_pointer(List* list, void* data);
 
 #endif // LIST_H

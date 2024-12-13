@@ -94,3 +94,13 @@ void socketCleanUp(SOCKET socket, bool WSACleanUp) {
 		WSACleanup();
 	}
 }
+bool enableNoneBlockingMode(SOCKET& socket) {
+	u_long mode = 1;
+	if (ioctlsocket(socket, FIONBIO, &mode) != NO_ERROR) {
+		int error = WSAGetLastError();
+		std::cout << "Failed to set non-blocking mode: " << error << std::endl;
+		closesocket(socket);
+		return false;
+	}
+	return true;
+}

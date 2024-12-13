@@ -22,8 +22,7 @@ bool contains_value(const Dictionary* dict, void* key, bool (*cmp_func)(void*, v
     return false;
 }
 
-
-void add_entry(Dictionary* dict, void* key, void* value) {
+void add_entry(Dictionary* dict, void* key, void* value) { 
     DictNode* new_node = (DictNode*)malloc(sizeof(DictNode));
     new_node->key = malloc(dict->key_size);
     new_node->value = malloc(dict->value_size);

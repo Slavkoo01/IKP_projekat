@@ -143,6 +143,7 @@
     <ClCompile Include="PublisherHandlers.cpp" />
     <ClCompile Include="Server.cpp" />
     <ClCompile Include="ServerData.cpp" />
+    <ClCompile Include="SubPubManagerHandlers.cpp" />
     <ClCompile Include="SubscriberData.cpp" />
     <ClCompile Include="SubscriberHandlers.cpp" />
   </ItemGroup>
@@ -150,6 +151,7 @@
     <ClInclude Include="PublisherData.h" />
     <ClInclude Include="PublisherHandlers.h" />
     <ClInclude Include="ServerData.h" />
+    <ClInclude Include="SubPubManagerHandlers.h" />
     <ClInclude Include="SubscriberData.h" />
     <ClInclude Include="SubscriberHandlers.h" />
   </ItemGroup>

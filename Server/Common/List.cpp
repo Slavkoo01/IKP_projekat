@@ -22,6 +22,7 @@ void push_front(List* list, void* data) {
 
     list->head = new_node;
     list->size++;
+    //std::cout << "push_front storing: " << new_node->data << std::endl;
 }
 
 void push_back(List* list, void* data) {
@@ -134,7 +135,7 @@ bool contains_data(List* list, void* data, bool (*compare_func)(void*, void*)) {
 
     while (current) {
 
-        if (compare_func(current->data, data)) {
+        if (compare_func((current->data), data)) {
 
             return true;
         }

@@ -25,5 +25,6 @@ SOCKET setupListenerSocket(unsigned short port);
 bool sendMessage(SOCKET socket, const char* message, int messageSize);
 bool receiveMessage(SOCKET socket,char* response,int bufferSize);
 void socketCleanUp(SOCKET socket, bool WSAClose);
+bool enableNoneBlockingMode(SOCKET& socket);
 
 #endif

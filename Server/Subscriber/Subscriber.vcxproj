@@ -140,6 +140,10 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Subscriber.cpp" />
+    <ClCompile Include="SubscriberHelpers.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="SubscriberHelpers.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
