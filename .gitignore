@@ -2,7 +2,6 @@
 .vscode/
 .vs/
 *.vcxproj.user
-*.vcxproj.filters
 *.suo
 *.user
 *.userosscache
