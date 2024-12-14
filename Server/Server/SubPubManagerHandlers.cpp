@@ -153,7 +153,7 @@ DWORD WINAPI subPubManagerListener(LPVOID lpParam) {
 	ServerDataStruct* serverData = (ServerDataStruct*)lpParam;
 
 	serverData->subPubListener = setupListenerSocket(DEFAULT_SUBPUBMANAGER_PORT);
-
+	serverData->acceptedSubPub = NULL;
 	if (serverData->subPubListener == INVALID_SOCKET) {
 		std::cout << "Invalid socket for the SubPubManager Listener" << std::endl;
 		closesocket(serverData->subPubListener);

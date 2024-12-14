@@ -32,6 +32,7 @@ void initMessage() {
 
     if (!sendMessage(clientSocket, init_message.c_str(),(int)init_message.length())) {
         std::cerr << "Failed to send subscribe message.\n";
+        isRunning = false;
     }
 }
 
@@ -43,6 +44,7 @@ void getPublishers() {
         std::cout << "Requesting publisher list...\n";
     }
     else {
+        isRunning = false;
         std::cerr << "Failed to send get_publishers message.\n";
     }
 }
@@ -59,6 +61,7 @@ void subscribeMessage() {
         std::cout << "Subscription request sent for Publisher ID " << publisherId << ".\n";
     }
     else {
+        isRunning = false;
         std::cerr << "Failed to send subscribe message.\n";
     }
 }
@@ -75,6 +78,7 @@ void unsubscribeMessage() {
         std::cout << "Unsubscription request sent for Publisher ID " << publisherId << ".\n";
     }
     else {
+        isRunning = false;
         std::cerr << "Failed to send unsubscribe message.\n";
     }
 }
