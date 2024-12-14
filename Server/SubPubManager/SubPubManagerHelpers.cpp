@@ -53,7 +53,7 @@ void sendMessages(SOCKET* socket, char* messageToSend, char* messageToRecive) {
 
 		switch (choice) {
 		case 1: {
-			break;				//functions to be made
+			break;				//functions to  be made
 		}
 		case 2: {
 			break;
