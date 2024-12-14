@@ -7,8 +7,12 @@ void receiveMessages() {
     while (isRunning) {
         int bytesReceived = recv(clientSocket, buffer, DEFAULT_MESSAGE_SIZE , 0);
 
+        if (bytesReceived == DEFAULT_MESSAGE_SIZE) {
+            bytesReceived--;
+        }
+
         if (bytesReceived > 0) {
-            buffer[bytesReceived-1] = '\0';  // Null-terminate the received string
+            buffer[bytesReceived] = '\0';  // Null-terminate the received string
             std::cout << "\nServer response: " << buffer << std::endl;
         }
         else if (bytesReceived == 0) {
@@ -26,7 +30,7 @@ void receiveMessages() {
 void initMessage() {
     std::string init_message = "INIT";
 
-    if (!sendMessage(clientSocket, init_message.c_str(), init_message.length())) {
+    if (!sendMessage(clientSocket, init_message.c_str(),(int)init_message.length())) {
         std::cerr << "Failed to send subscribe message.\n";
     }
 }
@@ -35,7 +39,7 @@ void initMessage() {
 void getPublishers() {
     std::string get_publishers_message = "GETPUBLISHERS";
 
-    if (sendMessage(clientSocket, get_publishers_message.c_str(), get_publishers_message.length())) {
+    if (sendMessage(clientSocket, get_publishers_message.c_str(), (int)get_publishers_message.length())) {
         std::cout << "Requesting publisher list...\n";
     }
     else {
@@ -51,7 +55,7 @@ void subscribeMessage() {
     std::cin >> publisherId;
 
     std::string subscribe_message = "SUBSCRIBE " + std::to_string(publisherId);
-    if (sendMessage(clientSocket, subscribe_message.c_str(), subscribe_message.length())) {
+    if (sendMessage(clientSocket, subscribe_message.c_str(), (int)subscribe_message.length())) {
         std::cout << "Subscription request sent for Publisher ID " << publisherId << ".\n";
     }
     else {
@@ -67,7 +71,7 @@ void unsubscribeMessage() {
     std::cin >> publisherId;
 
     std::string unsubscribe_message = "UNSUBSCRIBE " + std::to_string(publisherId);
-    if (sendMessage(clientSocket, unsubscribe_message.c_str(), unsubscribe_message.length())) {
+    if (sendMessage(clientSocket, unsubscribe_message.c_str(), (int)unsubscribe_message.length())) {
         std::cout << "Unsubscription request sent for Publisher ID " << publisherId << ".\n";
     }
     else {
@@ -110,6 +114,8 @@ void showMenu() {
         default:
             std::cout << "Invalid choice. Please try again.\n";
         }
+        std::cin.clear();
+        while (std::cin.get() != '\n');
     }
 }
 
@@ -141,13 +147,15 @@ bool setup() {
 
     std::cout << "Enter Subscriber's Id: " << std::endl;
     std::cin >> subscriberId;
-    std::cin.ignore();
+
+    std::cin.clear();
+    while (std::cin.get() != '\n');
 
     // Convert the number to a string
     std::string subscriberIdString = std::to_string(subscriberId);
 
     // Send the string data
-    sendMessage(clientSocket, subscriberIdString.c_str(), subscriberIdString.size());
+    sendMessage(clientSocket, subscriberIdString.c_str(), (int)subscriberIdString.size());
     
     int recivedBytes = recv(clientSocket, buffer, DEFAULT_MESSAGE_SIZE, 0);
 

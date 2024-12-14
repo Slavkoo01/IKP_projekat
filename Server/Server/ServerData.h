@@ -18,6 +18,11 @@ typedef struct ServerDataStruct {
 
     SOCKET publiserListener;
     SOCKET subscriberListener;
+    
+    SOCKET subPubListener;
+    SOCKET acceptedSubPub;
+    
+    HANDLE subPubHandlerThread;
     HANDLE publisherHandlerThread;
     HANDLE subscriberHandlerThread;
     CRITICAL_SECTION criticalSection;           
@@ -25,7 +30,7 @@ typedef struct ServerDataStruct {
 
 
 bool compareID(void* sub1, void* sub2);
-void initializeServerDataStruct(ServerDataStruct* serverData, DWORD (WINAPI* pubReqHandler)(LPVOID), DWORD(WINAPI* subReqHandler)(LPVOID));
+void initializeServerDataStruct(ServerDataStruct* serverData, DWORD(WINAPI* pubReqHandler)(LPVOID), DWORD(WINAPI* subReqHandler)(LPVOID), DWORD(WINAPI* subPubManager)(LPVOID));
 void cleanuUpServerDataStruct(ServerDataStruct* serverData);
 bool addPublisher(ServerDataStruct* serverData, PubDataStruct* pubDataStruct);
 bool addSubscriber(ServerDataStruct* serverData, SubDataStruct* subDataStruct);

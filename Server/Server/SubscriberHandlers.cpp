@@ -112,7 +112,7 @@ void subscriberHandler(void* arg) {
     }
 
     //Reciving the INIT command
-    int bytesReceived = recv(taskData.socket, messageToReceive, DEFAULT_MESSAGE_SIZE - 1, 0);
+    int bytesReceived = recv(taskData.socket, messageToReceive, DEFAULT_MESSAGE_SIZE , 0);
 
     if (bytesReceived < 4 && bytesReceived > 0) {
         std::cout << "The Subscriber sent not enough data for the initialization process" << std::endl;
@@ -216,7 +216,7 @@ void subscriberHandler(void* arg) {
 
         memset(messageToReceive, 0, sizeof(char) * DEFAULT_MESSAGE_SIZE);
 
-        bytesReceived = recv(taskData.socket, messageToReceive, DEFAULT_MESSAGE_SIZE - 1, 0);
+        bytesReceived = recv(taskData.socket, messageToReceive, DEFAULT_MESSAGE_SIZE , 0);
 
         if (bytesReceived > 0) {
             std::cout << messageToReceive << std::endl;

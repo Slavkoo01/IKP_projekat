@@ -3,6 +3,7 @@
 #include "ServerData.h"
 #include "PublisherHandlers.h"
 #include "SubscriberHandlers.h"
+#include "SubPubManagerHandlers.h"
 
 int main() {
 
@@ -18,7 +19,7 @@ int main() {
         return 1;
     }
 
-    initializeServerDataStruct(serverDataStruct, publisherRequestHandler, subscriberRequestHandler);
+    initializeServerDataStruct(serverDataStruct, publisherRequestHandler, subscriberRequestHandler,subPubManagerListener);
     
     bool isRunning = true;
 
@@ -33,17 +34,19 @@ int main() {
         std::cin >> choice;
 
         switch (choice) {
-        case 1:
-            displayServerData(*serverDataStruct); 
-            break;
-        case 2:
-            std::cout << "Exiting application..." << std::endl;
-            isRunning = false; 
-            break;
-        default:
-            std::cout << "Invalid choice. Please try again.\n";
-            break;
+            case 1:
+                displayServerData(*serverDataStruct); 
+                break;
+            case 2:
+                std::cout << "Exiting application..." << std::endl;
+                isRunning = false; 
+                break;
+            default:
+                std::cout << "Invalid choice. Please try again.\n";
+                break;
         }
+        std::cin.clear();
+        while (std::cin.get() != '\n');
     }
 
     cleanuUpServerDataStruct(serverDataStruct);

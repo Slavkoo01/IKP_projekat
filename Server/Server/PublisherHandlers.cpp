@@ -27,7 +27,7 @@ void publisherHandler(void* arg) {
 	}
 
 	//recv PubID
-	int bytesReceived = recv(taskData.socket, messageToRecive, DEFAULT_MESSAGE_SIZE - 1, 0);
+	int bytesReceived = recv(taskData.socket, messageToRecive, DEFAULT_MESSAGE_SIZE , 0);
 
 	if (bytesReceived < 2 && bytesReceived>0) {															
 		std::cout << "The Publihser send not enough data for the initialization process" << std::endl;
@@ -119,7 +119,7 @@ void publisherHandler(void* arg) {
 
 		memset(messageToRecive, 0, sizeof(char) * DEFAULT_MESSAGE_SIZE);
 
-		int bytesReceived = recv(taskData.socket, messageToRecive, DEFAULT_MESSAGE_SIZE - 1, 0);
+		int bytesReceived = recv(taskData.socket, messageToRecive, DEFAULT_MESSAGE_SIZE , 0);
 		messageToRecive[DEFAULT_MESSAGE_SIZE - 1] = '\0';
 
 		if (bytesReceived == SOCKET_ERROR) {
@@ -167,7 +167,7 @@ DWORD WINAPI publisherRequestHandler(LPVOID lpParam) {
 		if (clientSocket == INVALID_SOCKET) {
 			int error = WSAGetLastError();
 			if (error == WSAEINTR) {
-				std::cout << "Socket for the Publisher Listener got closed" << std::endl;
+				std::cout << "Socket for the Publisher  got closed" << std::endl;
 				closesocket(clientSocket);														
 				break;
 			}

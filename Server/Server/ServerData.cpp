@@ -10,7 +10,7 @@ bool compareID(void* sub1, void* sub2) {
 }
 
 //Init the ServerDataStruct
-void initializeServerDataStruct(ServerDataStruct* serverData, DWORD(WINAPI* pubReqHandler)(LPVOID), DWORD(WINAPI* subReqHandler)(LPVOID)){
+void initializeServerDataStruct(ServerDataStruct* serverData, DWORD(WINAPI* pubReqHandler)(LPVOID), DWORD(WINAPI* subReqHandler)(LPVOID), DWORD(WINAPI* subPubManager)(LPVOID)){
 
     initialize_dictionary(&(serverData->PublishersDictionary), sizeof(unsigned short), sizeof(PubDataStruct*));
     initialize_dictionary(&(serverData->SubscriberDictionary), sizeof(unsigned short), sizeof(SubDataStruct*));
@@ -25,15 +25,19 @@ void initializeServerDataStruct(ServerDataStruct* serverData, DWORD(WINAPI* pubR
 
     serverData->publisherHandlerThread = CreateThread(NULL, 0, pubReqHandler, (void*)serverData, 0, NULL);
     serverData->subscriberHandlerThread = CreateThread(NULL, 0, subReqHandler, (void*)serverData, 0, NULL);
+    serverData->subPubHandlerThread = CreateThread(NULL, 0, subPubManager, (void*)serverData, 0, NULL);
 }
 
 //CleanUp the ServerDataStruct
 void cleanuUpServerDataStruct(ServerDataStruct* serverData) {
 
     closesocket(serverData->publiserListener);                         
-    closesocket(serverData->subscriberListener);                        
+    closesocket(serverData->subscriberListener);                     
+    closesocket(serverData->subPubListener);
+    closesocket(serverData->acceptedSubPub);
     WaitForSingleObject(serverData->publisherHandlerThread, INFINITE);  
     WaitForSingleObject(serverData->subscriberHandlerThread, INFINITE); 
+    WaitForSingleObject(serverData->subPubHandlerThread, INFINITE); 
 
     ListNode* listNode = (serverData->PublisherIdList).head;
 
@@ -202,8 +206,9 @@ bool changeMaxSubscribersOnPublisher(ServerDataStruct* serverData, unsigned shor
         LeaveCriticalSection(&serverData->criticalSection);
         return false;
     }
-    changeMaxSubscriber(pubData, maxSubscribers);
+    bool result=changeMaxSubscriber(pubData, maxSubscribers);
     LeaveCriticalSection(&serverData->criticalSection);
+    return result;
 }
 
 void print_unsigned_short(void* data) {
