@@ -12,7 +12,6 @@ int main() {
         return 1;
     }
 
-
     ServerDataStruct* serverDataStruct=(ServerDataStruct*)malloc(sizeof(ServerDataStruct));
 
     if (serverDataStruct == NULL) {

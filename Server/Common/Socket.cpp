@@ -94,6 +94,7 @@ void socketCleanUp(SOCKET socket, bool WSACleanUp) {
 		WSACleanup();
 	}
 }
+
 bool enableNoneBlockingMode(SOCKET& socket) {
 	u_long mode = 1;
 	if (ioctlsocket(socket, FIONBIO, &mode) != NO_ERROR) {

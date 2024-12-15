@@ -5,7 +5,7 @@
 #include <windows.h>
 #include <iostream>
 #include <string>
-#define THREADPOOL_SIZE 20
+#define THREADPOOL_SIZE 200
 
 typedef struct ServerDataStruct {
 
