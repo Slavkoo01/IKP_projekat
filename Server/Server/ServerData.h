@@ -21,7 +21,7 @@ typedef struct ServerDataStruct {
     
     SOCKET subPubListener;
     SOCKET acceptedSubPub;
-    
+
     HANDLE subPubHandlerThread;
     HANDLE publisherHandlerThread;
     HANDLE subscriberHandlerThread;

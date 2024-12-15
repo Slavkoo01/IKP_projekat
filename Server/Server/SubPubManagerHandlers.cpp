@@ -142,6 +142,7 @@ DWORD WINAPI subPubManagerHandler(LPVOID lpParam) {
 			sendMessage(serverData->acceptedSubPub, error_message.c_str(), (int)error_message.size());
 		}
 	}
+	free(messageToRecive);
 	std::cout << "SubPubManager has disconnected!" << std::endl;
 }
 

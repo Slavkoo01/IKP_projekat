@@ -73,7 +73,6 @@ void cleanuUpServerDataStruct(ServerDataStruct* serverData) {
     clear_list(&(serverData->SubscriberIdList));
     DeleteCriticalSection(&serverData->criticalSection);
 
-    WSACleanup();
 }
 
 //Add a PubDataStruct to the ServerDataStruct
@@ -165,7 +164,7 @@ bool makeSubscription(ServerDataStruct* serverData, unsigned short subId, unsign
         return false;
     }
 
-    if (!addSubscriber(pubData, pubId, subData)) {
+    if (!addSubscriber(pubData, subId, subData)) {
         LeaveCriticalSection(&serverData->criticalSection);
         return false;
     }

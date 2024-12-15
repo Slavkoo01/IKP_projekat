@@ -7,6 +7,12 @@
 
 int main() {
 
+    if (!InitializeWindowsSockets()) {
+        std::cout << "Cant initialize the sockets library" << std::endl;
+        return 1;
+    }
+
+
     ServerDataStruct* serverDataStruct=(ServerDataStruct*)malloc(sizeof(ServerDataStruct));
 
     if (serverDataStruct == NULL) {
@@ -14,10 +20,6 @@ int main() {
         return 1;
     }
 
-    if (!InitializeWindowsSockets()) {
-        std::cout << "Cant initialize the sockets library" << std::endl;
-        return 1;
-    }
 
     initializeServerDataStruct(serverDataStruct, publisherRequestHandler, subscriberRequestHandler,subPubManagerListener);
     
@@ -50,6 +52,7 @@ int main() {
     }
 
     cleanuUpServerDataStruct(serverDataStruct);
+    WSACleanup();
     free(serverDataStruct);
     return 0;
 }                                                 

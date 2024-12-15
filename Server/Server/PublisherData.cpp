@@ -27,7 +27,7 @@ bool addSubscriber(PubDataStruct* pubData, unsigned short subscriberId, SubDataS
 
     if ((unsigned short)get_size(&(pubData->subscribersList)) < pubData->maxSubscribers) {
 
-        if (contains_data(&(pubData)->subscribersList, &subscriberId, compareSubscribers)) {        
+        if (contains_data(&(pubData)->subscribersList, (void*)subscriberId, compareSubscribers)) {        
             LeaveCriticalSection(&pubData->criticalSection);
             return false;                                            
         }

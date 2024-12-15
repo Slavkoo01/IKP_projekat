@@ -256,6 +256,8 @@ void subscriberHandler(void* arg) {
     closesocket(taskData.socket);
     cleanupSubDataStruct(subData);
     free(arg);
+    free(messageToReceive);
+    free(subData);
 }
 
 //SubscrbierRequestHandler, accepting the incoming subscriber connection requests

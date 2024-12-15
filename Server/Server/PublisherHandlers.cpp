@@ -138,6 +138,7 @@ void publisherHandler(void* arg) {
 	//cleanup
 	removePublisher(taskData.serverData, pubData);
 	cleanupPubDataStruct(pubData);
+	free(messageToRecive);
 	free(pubData);
 	free(arg);
 
