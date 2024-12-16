@@ -19,7 +19,6 @@ int main() {
         return 1;
     }
 
-
     initializeServerDataStruct(serverDataStruct, publisherRequestHandler, subscriberRequestHandler,subPubManagerListener);
     
     bool isRunning = true;

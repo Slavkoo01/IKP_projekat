@@ -15,15 +15,17 @@
 #define DEFAULT_PUBLISHER_PORT  8901
 #define DEFAULT_MESSAGE_SIZE 1024 
 
-#define numberOfPublishers 100
-#define numberOfSubscribers 100
-#define messageToBeSendFromOnePublisher 50
+#define numberOfPublishers 20					//THREADPOOL SIZE and MAXSUB/MAXPUB set as 200 at the server, so any more of that will be just closed
+#define numberOfSubscribers 40					//also important the maxSubscrier is set for 20 at the server
+												//
+#define messageToBeSendFromOnePublisher 5
 
 typedef struct testStruct {
 	SOCKET socket;
 	HANDLE handle;
+	int number;
 	unsigned short id;
-};
+}testStruct;
 
 extern testStruct publisherStructs[numberOfPublishers];
 extern testStruct subscriberStructs[numberOfSubscribers];
@@ -38,4 +40,5 @@ void createSubscribers();
 void createPublishers();
 DWORD WINAPI subscriber(LPVOID lpParam);
 DWORD WINAPI publisher(LPVOID lpParam);
+void printResults();
 void cleanUp();

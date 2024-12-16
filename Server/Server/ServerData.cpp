@@ -39,6 +39,11 @@ void cleanuUpServerDataStruct(ServerDataStruct* serverData) {
     WaitForSingleObject(serverData->subscriberHandlerThread, INFINITE); 
     WaitForSingleObject(serverData->subPubHandlerThread, INFINITE); 
 
+    CloseHandle(serverData->publisherHandlerThread);
+    CloseHandle(serverData->subscriberHandlerThread);
+    CloseHandle(serverData->subPubHandlerThread);
+
+
     ListNode* listNode = (serverData->PublisherIdList).head;
 
     unsigned short id = 0;

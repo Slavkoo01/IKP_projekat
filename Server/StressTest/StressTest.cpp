@@ -30,10 +30,22 @@ int main() {
 
 
 	std::cout << "Started with sending the data" << std::endl;
-	std::cout << "When the publishers sent their data, then we will close the testApp" << std::endl;
+	std::cout << "Wait to be sure every message got sent" << std::endl;
 
+	while (true) {
+		char c = getchar();
 
+		if (c == 'q') {
+			break;
+		}
+		printResults();
+
+	}
+
+	printResults();
 	cleanUp();
+
+	getchar();
 
 	return 0;
 }

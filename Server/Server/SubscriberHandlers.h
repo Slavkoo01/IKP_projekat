@@ -6,7 +6,7 @@
 #include <string>
 #include <iostream>
 
-#define MAX_SUBSCRIBER_NUM 20
+#define MAX_SUBSCRIBER_NUM 200
 
 struct TaskSubData {
     ServerDataStruct* serverData;

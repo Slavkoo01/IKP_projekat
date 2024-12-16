@@ -25,7 +25,9 @@ void initializePubDataStruct(PubDataStruct* pubData, unsigned short publisherId,
 bool addSubscriber(PubDataStruct* pubData, unsigned short subscriberId, SubDataStruct* subData) {  
     EnterCriticalSection(&pubData->criticalSection);
 
-    if ((unsigned short)get_size(&(pubData->subscribersList)) < pubData->maxSubscribers) {
+
+    if ((unsigned short)get_size(&(pubData->subscribersList)) <= pubData->maxSubscribers) {
+
 
         if (contains_data(&(pubData)->subscribersList, (void*)subscriberId, compareSubscribers)) {        
             LeaveCriticalSection(&pubData->criticalSection);

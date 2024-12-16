@@ -32,6 +32,7 @@ bool Setup(SOCKET* socket, char** messageToSend, char** mesageToRecive) {
 		WSACleanup();
 		return false;
 	}
+	return true;
 }
 
 bool receiveMessages(SOCKET* socket,char* messageToRecive) {

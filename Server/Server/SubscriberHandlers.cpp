@@ -115,7 +115,7 @@ void subscriberHandler(void* arg) {
     int bytesReceived = recv(taskData.socket, messageToReceive, DEFAULT_MESSAGE_SIZE , 0);
 
     if (bytesReceived < 4 && bytesReceived > 0) {
-        std::cout << "The Subscriber sent not enough data for the initialization process" << std::endl;
+        std::cout << "The Subscriber sent not enough data for the initialization process\n" << std::endl;
         closesocket(taskData.socket);
         free(arg);
         return;
