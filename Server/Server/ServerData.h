@@ -6,7 +6,7 @@
 #include <iostream>
 #include <string>
 
-#define THREADPOOL_SIZE 100
+#define THREADPOOL_SIZE 200
 
 typedef struct ServerDataStruct {
 

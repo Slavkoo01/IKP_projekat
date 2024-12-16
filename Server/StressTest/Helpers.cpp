@@ -84,22 +84,20 @@ DWORD WINAPI subscriber(LPVOID lpParam) {
 	std::string subscriberIdString = std::to_string(data->id);
 
 
-	Sleep(300);		//if we sending to fast then we will have "INIT id" and not "INIT" + "id" messages
-
 	// Send the string data
 	if (!sendMessage(data->socket, subscriberIdString.c_str(), (int)subscriberIdString.size())) {
 		return 1;
 	}
 
-	Sleep(100);	//if we sending to fast the: INIT and the SUBSCRIBE 1 then we wont have 2 message, but 1: "INITSUBSCRIBE 1" and then the 2nd recive in the server doesnt got anything
+	WaitForSingleObject(startSubsc, INFINITE);
 
 	for (unsigned short i = 0; i < numberOfPublishers; i++) {
 
 		std::string subscribe_message = "SUBSCRIBE " + std::to_string(i+1);
-		Sleep(300);
+		Sleep(600);
 
 		if (sendMessage(data->socket, subscribe_message.c_str(), (int)subscribe_message.length())) {
-			Sleep(300);
+			Sleep(600);
 			if (!receiveMessage(data->socket, buffer, DEFAULT_MESSAGE_SIZE)) {
 				return 1;
 			}
@@ -153,7 +151,8 @@ DWORD WINAPI publisher(LPVOID lpParam) {
 
 	int numOfMessageToSend = 0;
 
-	while (numOfMessageToSend != messageToBeSendFromOnePublisher) {
+	while (numOfMessageToSend!=messageToBeSendFromOnePublisher) {
+		Sleep(500);
 		if (!sendMessage(data->socket, messageToSend, DEFAULT_MESSAGE_SIZE)) {
 			return 1;
 		}
@@ -188,13 +187,13 @@ void printResults() {
 }
 
 void cleanUp() {
+	endTest = true;
 
 	for (int i = 0; i < numberOfPublishers; i++) {
 		WaitForSingleObject(publisherStructs[i].handle, INFINITE);
 		CloseHandle(publisherStructs[i].handle);
 	}
 	
-	endTest = true;
 
 	for (int i = 0; i < numberOfSubscribers; i++) {
 		if (subscriberStructs[i].socket != NULL) {
@@ -204,4 +203,5 @@ void cleanUp() {
 		CloseHandle(subscriberStructs[i].handle);
 	}
 	CloseHandle(startSendingData);
+	CloseHandle(startSubsc);
 }

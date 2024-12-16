@@ -1,0 +1,1 @@
+Unutar applikacije koristimo static library, ali to smo stavili u .gitignore, pa pre pokretanje applikacije, prvo moramo da Build-ujemo Common, tako biće izgenerišen Static Library, pa posle toga možemo da pokrenemo applikaciju.
